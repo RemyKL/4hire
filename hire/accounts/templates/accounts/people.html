@@ -5,27 +5,53 @@
 {% block content %}
 <section>
   <h1>People</h1>
-  <p>Browse other job seeker profiles.</p>
+  {% if is_recruiter %}
+    <p>Browse recruiters and job seeker profiles that allow recruiter access.</p>
+  {% else %}
+    <p>Browse other people, including Job Seekers and Recruiters.</p>
+  {% endif %}
 
-  {% if profiles %}
+  {% if people %}
     <ul>
-      {% for profile in profiles %}
+      {% for person in people %}
         <li>
           <h2>
-            <a href="{% url 'accounts.public_profile' profile.id %}">
-              {{ profile.user.username }}
-            </a>
+            {% if person.account_role.role == "recruiter" and person.recruiter_profile %}
+              <a href="{% url 'accounts.public_profile' person.id %}">
+                {{ person.username }}
+              </a>
+            {% elif person.account_role.role != "recruiter" and person.jobseekerprofile %}
+              <a href="{% url 'accounts.public_profile' person.id %}">
+                {{ person.username }}
+              </a>
+            {% else %}
+              {{ person.username }}
+            {% endif %}
           </h2>
-          {% if profile.headline %}
-            <p>{{ profile.headline }}</p>
+          {% if person.account_role.role == "recruiter" %}
+            <p>Recruiter</p>
+            {% if person.recruiter_profile.company %}
+              <p>{{ person.recruiter_profile.company }}</p>
+            {% elif person.recruiter_profile %}
+              <p>No recruiter profile details listed.</p>
+            {% else %}
+              <p>No profile listed.</p>
+            {% endif %}
           {% else %}
-            <p>No headline listed.</p>
+            <p>Job Seeker</p>
+            {% if person.jobseekerprofile.headline %}
+              <p>{{ person.jobseekerprofile.headline }}</p>
+            {% elif person.jobseekerprofile %}
+              <p>No headline listed.</p>
+            {% else %}
+              <p>No profile listed.</p>
+            {% endif %}
           {% endif %}
         </li>
       {% endfor %}
     </ul>
   {% else %}
-    <p>No other profiles are available yet.</p>
+    <p>No other people are available yet.</p>
   {% endif %}
 </section>
 {% endblock %}

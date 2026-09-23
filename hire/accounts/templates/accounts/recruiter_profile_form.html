@@ -1,0 +1,44 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Recruiter Profile | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+  <p>Recruiter profile</p>
+  <h1>Tell people about you</h1>
+  <p>Add information about your company and recruiting work.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-section">
+      <h2>Professional Information</h2>
+      <div class="field">
+        {{ form.company.errors }}
+        {{ form.company.label_tag }}
+        {{ form.company }}
+      </div>
+      <div class="field">
+        {{ form.job_title.errors }}
+        {{ form.job_title.label_tag }}
+        {{ form.job_title }}
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Company Details</h2>
+      <div class="field">
+        {{ form.company_website.errors }}
+        {{ form.company_website.label_tag }}
+        {{ form.company_website }}
+      </div>
+      <div class="field">
+        {{ form.about.errors }}
+        {{ form.about.label_tag }}
+        {{ form.about }}
+      </div>
+    </div>
+
+    <button class="button" type="submit">Save Profile</button>
+  </form>
+</section>
+{% endblock %}

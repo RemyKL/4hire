@@ -10,7 +10,7 @@ urlpatterns = [
     path("profile/", views.profile, name="accounts.profile"),
     path("people/", views.people, name="accounts.people"),
     path(
-        "people/<int:profile_id>/",
+        "people/<int:user_id>/",
         views.public_profile,
         name="accounts.public_profile",
     ),

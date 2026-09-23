@@ -49,6 +49,18 @@
       </div>
     </div>
 
+    <div class="form-section">
+      <h2>Privacy</h2>
+      <div class="field">
+        {{ form.visible_to_recruiters.errors }}
+        <label>
+          {{ form.visible_to_recruiters }}
+          {{ form.visible_to_recruiters.label }}
+        </label>
+        <small>{{ form.visible_to_recruiters.help_text }}</small>
+      </div>
+    </div>
+
     <button class="button" type="submit">Save Profile</button>
   </form>
 </section>
