@@ -1,9 +1,13 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Home page</title>
-</head>
-<body>
-  <h1>Welcome to the Home Page</h1>
-</body>
-</html>
+{% extends "accounts/base.html" %}
+
+{% block title %}Home | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+  <p>4Hire</p>
+  <h1>Build a profile recruiters can understand.</h1>
+  <p>
+    Keep your headline, skills, education, experience, and links in one clear place.
+  </p>
+</section>
+{% endblock %}
