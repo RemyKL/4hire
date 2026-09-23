@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search jobs | 4hire</title>
+  <link rel="stylesheet" href="{% static 'jobs/jobs.css' %}">
+  <script src="{% static 'jobs/skill-picker.js' %}" defer></script>
+</head>
+<body>
+  <header><a href="{% url 'home.index' %}">4hire</a></header>
+  <main>
+    <h1>Search jobs</h1>
+    <p>Find opportunities that match your needs.</p>
+
+    <form method="get" action="{% url 'jobs:list' %}" class="filters" aria-label="Job filters">
+      {% if form.errors %}
+        <p role="alert">Please correct the errors below, then search again.</p>
+      {% endif %}
+      {{ form.non_field_errors }}
+      <div class="filter-grid">
+        {% for field in form %}
+          {% if field.name != 'skills' %}
+            <div class="field">
+              {{ field.label_tag }}
+              {{ field }}
+              {% if field.help_text %}
+                <small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>
+              {% endif %}
+              {{ field.errors }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <fieldset id="skill-picker" data-search-url="{% url 'jobs:skills' %}">
+        <legend>Skills</legend>
+        <small id="id_skills_helptext">{{ form.skills.help_text }}</small>
+        <div id="selected-skills" class="selected-skills" aria-label="Selected skills">
+          {% for skill in selected_skills %}
+            <span class="skill-chip" data-skill-id="{{ skill.pk }}">
+              <span>{{ skill.name }}</span>
+              <input type="hidden" name="skills" value="{{ skill.pk }}">
+              <button type="button" aria-label="Remove {{ skill.name }}">×</button>
+            </span>
+          {% endfor %}
+        </div>
+        <label for="skill-query">Find a skill</label>
+        <input type="search" id="skill-query" placeholder="Type to find skills…" autocomplete="off"
+               maxlength="80" aria-describedby="id_skills_helptext skill-status" aria-controls="skill-suggestions">
+        <ul id="skill-suggestions" class="skill-suggestions" aria-label="Matching skills" hidden></ul>
+        <small id="skill-status" role="status" aria-live="polite">Type to find and add skills.</small>
+        <noscript><p>Enable JavaScript to find, add, or remove skills.</p></noscript>
+        {{ form.skills.errors }}
+      </fieldset>
+      <p class="hint">Salary matches overlapping ranges in annual USD. Jobs without a listed salary are excluded when filtering by salary.</p>
+      <div class="actions">
+        <button type="submit">Search</button>
+        <a href="{% url 'jobs:list' %}">Clear filters</a>
+      </div>
+    </form>
+
+    {% if page_obj is not None %}
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">{{ page_obj.paginator.count }} job{{ page_obj.paginator.count|pluralize }} found</h2>
+        <p>Newest first</p>
+        {% for job in page_obj %}
+          <article class="job">
+            <h3>{{ job.title }}</h3>
+            <p>{{ job.company }}</p>
+            <dl>
+              <div><dt>Location</dt><dd>{{ job.location|default:'Location not listed' }}</dd></div>
+              <div><dt>Work arrangement</dt><dd>{{ job.get_work_arrangement_display }}</dd></div>
+              <div><dt>Salary</dt><dd>{{ job.salary_display }}</dd></div>
+              <div><dt>Visa sponsorship</dt><dd>{{ job.sponsorship_display }}</dd></div>
+              <div><dt>Skills</dt><dd>{% for skill in job.skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% empty %}Skills not listed{% endfor %}</dd></div>
+            </dl>
+            {% if job.description %}<p>{{ job.description|linebreaksbr }}</p>{% endif %}
+          </article>
+        {% empty %}
+          <p class="empty">No jobs match your filters. Try changing or clearing them.</p>
+        {% endfor %}
+      </section>
+      {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Results pages">
+          {% if page_obj.has_previous %}
+            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+          {% endif %}
+          <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>
