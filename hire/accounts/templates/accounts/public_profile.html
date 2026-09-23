@@ -1,33 +1,66 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}{{ profile.user.username }} | 4Hire{% endblock %}
+{% block title %}{{ person.username }} | 4Hire{% endblock %}
 
 {% block content %}
 <section>
-  <h1>{{ profile.user.username }}</h1>
+  <h1>{{ person.username }}</h1>
 
-  <dl>
-    <dt>Headline</dt>
-    <dd>{{ profile.headline|default:"No headline listed." }}</dd>
+  {% if is_recruiter_profile %}
+    <dl>
+      <dt>Role</dt>
+      <dd>Recruiter</dd>
 
-    <dt>Skills</dt>
-    <dd>{{ profile.skills|linebreaksbr }}</dd>
+      {% if profile %}
+        <dt>Company</dt>
+        <dd>{{ profile.company }}</dd>
 
-    <dt>Education</dt>
-    <dd>{{ profile.education|linebreaksbr }}</dd>
+        <dt>Job title</dt>
+        <dd>{{ profile.job_title }}</dd>
 
-    <dt>Work experience</dt>
-    <dd>{{ profile.work_experience|linebreaksbr }}</dd>
+        <dt>Company website</dt>
+        <dd>
+          {% if profile.company_website %}
+            <a href="{{ profile.company_website }}">{{ profile.company_website }}</a>
+          {% else %}
+            No company website listed.
+          {% endif %}
+        </dd>
 
-    <dt>Links</dt>
-    <dd>
-      {% if profile.links %}
-        {{ profile.links|linebreaksbr }}
+        <dt>About</dt>
+        <dd>{{ profile.about|linebreaksbr|default:"No information listed." }}</dd>
       {% else %}
-        No links listed.
+        <dt>Profile</dt>
+        <dd>No recruiter profile listed.</dd>
       {% endif %}
-    </dd>
-  </dl>
+    </dl>
+  {% else %}
+    <dl>
+      <dt>Role</dt>
+      <dd>Job Seeker</dd>
+
+      <dt>Headline</dt>
+      <dd>{{ profile.headline|default:"No headline listed." }}</dd>
+
+      <dt>Skills</dt>
+      <dd>{{ profile.skills|linebreaksbr }}</dd>
+
+      <dt>Education</dt>
+      <dd>{{ profile.education|linebreaksbr }}</dd>
+
+      <dt>Work experience</dt>
+      <dd>{{ profile.work_experience|linebreaksbr }}</dd>
+
+      <dt>Links</dt>
+      <dd>
+        {% if profile.links %}
+          {{ profile.links|linebreaksbr }}
+        {% else %}
+          No links listed.
+        {% endif %}
+      </dd>
+    </dl>
+  {% endif %}
 
   <p><a href="{% url 'accounts.people' %}">Back to People</a></p>
 </section>

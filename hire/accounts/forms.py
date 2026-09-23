@@ -1,10 +1,16 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import JobSeekerProfile
+from .models import JobSeekerProfile, RecruiterProfile, UserRole
 
 
 class SignUpForm(UserCreationForm):
+    role = forms.ChoiceField(
+        label="Account type",
+        choices=UserRole.Role.choices,
+        widget=forms.RadioSelect,
+    )
+
     class Meta:
         model = UserCreationForm.Meta.model
         fields = ("username", "password1", "password2")
@@ -24,6 +30,7 @@ class JobSeekerProfileForm(forms.ModelForm):
             "education",
             "work_experience",
             "links",
+            "visible_to_recruiters",
         ]
         widgets = {
             "skills": forms.Textarea(attrs={"rows": 4}),
@@ -34,4 +41,13 @@ class JobSeekerProfileForm(forms.ModelForm):
         help_texts = {
             "skills": "List your skills.",
             "links": "Add additional links (LinkedIn, GitHub, etc.).",
+        }
+
+
+class RecruiterProfileForm(forms.ModelForm):
+    class Meta:
+        model = RecruiterProfile
+        fields = ["company", "job_title", "company_website", "about"]
+        widgets = {
+            "about": forms.Textarea(attrs={"rows": 6}),
         }
