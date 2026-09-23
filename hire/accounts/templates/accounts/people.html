@@ -1,0 +1,31 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}People | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+  <h1>People</h1>
+  <p>Browse other job seeker profiles.</p>
+
+  {% if profiles %}
+    <ul>
+      {% for profile in profiles %}
+        <li>
+          <h2>
+            <a href="{% url 'accounts.public_profile' profile.id %}">
+              {{ profile.user.username }}
+            </a>
+          </h2>
+          {% if profile.headline %}
+            <p>{{ profile.headline }}</p>
+          {% else %}
+            <p>No headline listed.</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No other profiles are available yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
