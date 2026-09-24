@@ -25,7 +25,7 @@ class UserRole(models.Model):
 class JobSeekerProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     headline = models.CharField(max_length=200)
-    skills = models.TextField()
+    skills = models.ManyToManyField('jobs.Skill', blank=True, related_name='profiles')
     education = models.TextField()
     work_experience = models.TextField()
     links = models.TextField(blank=True)

@@ -1,13 +1,13 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}Sign Up | 4Hire{% endblock %}
+{% block title %}Sign Up{% endblock %}
 
 {% block content %}
 <section>
   <p>Create your account</p>
   <h1>Sign Up</h1>
 
-  <form method="post">
+  <form method="post" class="filters account-form">
     {% csrf_token %}
     {{ form.as_p }}
     <button class="button" type="submit">Sign Up</button>
