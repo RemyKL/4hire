@@ -1,0 +1,53 @@
+{% extends 'jobs/base.html' %}
+{% block title %}{% if is_search_center %}Search center{% elif is_work_location %}Work location{% else %}Location preferences{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if is_search_center %}Choose a search center{% elif is_work_location %}Work location{% else %}Location preferences{% endif %}</h1>
+{% if is_search_center %}
+<p>Choose an address or city to measure straight-line distances from. A city search starts at the city center, not a particular office.</p>
+{% elif is_work_location %}
+<p>Save your office address as the default center for candidate searches. It will not appear on your public profile.</p>
+{% if profile.work_location %}
+<p>Current work location: {{ profile.work_location.formatted }}</p>
+<form method="post">{% csrf_token %}<button class="secondary-button" name="action" value="clear">Remove work location</button></form>
+{% endif %}
+{% else %}
+{% if not profile.location_choice_made %}<p class="notice">Your profile is saved. Choose how you want to appear in location searches. You can select an address, city-only location, or “Do not use my location”.</p>{% endif %}
+<p>Use a private address for distance matching, or share only your city. Recruiters see your city, never your address or coordinates. City-only profiles appear separately as possible matches in radius searches.</p>
+{% if profile.public_location %}<p>Current choice: {{ profile.get_location_mode_display }} — {{ profile.public_location }}</p>{% endif %}
+{% if profile.private_address %}<p>Private address (only you can see this here): {{ profile.private_address }}</p>{% endif %}
+<form method="post" class="actions">{% csrf_token %}<button class="secondary-button" name="action" value="clear">Do not use my location</button></form>
+<p>Without a location, you can still appear in searches by skills and projects, but not in location or radius searches. This choice removes any saved address and coordinates.</p>
+{% endif %}
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="filters account-form">
+<h2>1. Find your location</h2>
+{% csrf_token %}
+{{ form.non_field_errors }}
+{% for field in form %}
+{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}
+<div class="field">
+{{ field.errors }}
+{{ field.label_tag }}{{ field }}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+</div>
+{% endif %}
+{% endfor %}
+<p class="hint">By selecting Find location, you send this location to Geoapify for verification. <a href="https://www.geoapify.com/privacy-policy/">Geoapify privacy policy</a>.</p>
+<button name="action" value="lookup">Find location</button>
+</form>
+{% if choices %}
+<form method="post" class="filters" id="location-matches">
+<h2>2. Confirm your location</h2>
+{% csrf_token %}
+<fieldset><legend>Confirm the intended location</legend>
+<p>Select the correct match below, then confirm to save. Your current location stays unchanged until then.</p>
+{% for choice in choices %}
+<label class="location-choice location-option"><input type="radio" name="choice" value="{{ choice.id }}" required> {{ choice.formatted }}</label>
+{% endfor %}
+</fieldset>
+<button name="action" value="confirm">Confirm location</button>
+</form>
+{% endif %}
+{% include 'accounts/geocoding_credit.html' %}
+<p><a href="{% if is_search_center %}{% url 'accounts.candidates' %}{% if return_query %}?{{ return_query }}{% endif %}{% else %}{% url 'accounts.profile' %}{% endif %}">Back without changing location</a></p>
+{% endblock %}

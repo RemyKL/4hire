@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Jobs{% endblock %} | 4hire</title>
-  <link rel="stylesheet" href="{% static 'jobs/jobs.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'jobs/jobs.css' %}?v=6">
   {% block scripts %}{% endblock %}
 </head>
 <body>
@@ -16,6 +16,7 @@
       {% if user.is_authenticated %}
         {% if user.account_role.role == 'recruiter' %}
           <a href="{% url 'jobs:mine' %}">My jobs</a>
+          <a href="{% url 'accounts.candidates' %}">Find candidates</a>
           <a href="{% url 'jobs:create' %}">Post a job</a>
         {% endif %}
         <a href="{% url 'accounts.profile' %}">Profile</a>

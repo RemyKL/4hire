@@ -16,6 +16,8 @@ class JobSeekerProfileAdmin(admin.ModelAdmin):
     list_filter = ("visible_to_recruiters",)
     search_fields = ("user__username",)
     filter_horizontal = ("skills",)
+    # Location changes must go through the verified owner flow.
+    readonly_fields = ('location_mode', 'city', 'region', 'country')
 
 
 @admin.register(RecruiterProfile)

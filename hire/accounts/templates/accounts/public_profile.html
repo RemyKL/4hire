@@ -42,6 +42,15 @@
       <dt>Headline</dt>
       <dd>{{ profile.headline|default:"No headline listed." }}</dd>
 
+      <dt>Location</dt>
+      <dd>{{ profile.public_location|default:'Location not shared' }}</dd>
+
+      <dt>Projects</dt>
+      <dd>{% for project in profile.projects.all %}
+        <article><h3>{{ project.title }}</h3><p>{{ project.description|linebreaksbr }}</p>
+        {% if project.url %}<p><a href="{{ project.url }}" rel="nofollow">Project link</a></p>{% endif %}</article>
+      {% empty %}No projects listed.{% endfor %}</dd>
+
       <dt>Skills</dt>
       <dd>{% for skill in profile.skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% empty %}No skills listed.{% endfor %}</dd>
 

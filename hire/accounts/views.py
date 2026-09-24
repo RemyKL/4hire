@@ -8,7 +8,12 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import JobSeekerProfileForm, RecruiterProfileForm, SignUpForm
+from .forms import JobSeekerProfileForm, RecruiterProfileForm, SignUpForm, ProjectFormSet, CandidateSearchForm
+from django.core.paginator import Paginator
+from django.views.decorators.http import require_GET
+from django.views.decorators.cache import never_cache
+from jobs.permissions import recruiter_required
+from .selectors import candidate_queryset, radius_candidates
 from .models import JobSeekerProfile, RecruiterProfile, UserRole
 
 User = get_user_model()
@@ -69,14 +74,30 @@ def profile(request):
 
     existing_profile = profile_model.objects.filter(user=request.user).first()
 
+    project_formset = None
+    if not recruiter_view:
+        project_formset = ProjectFormSet(
+            request.POST if request.method == 'POST' and 'projects-TOTAL_FORMS' in request.POST else None,
+            instance=existing_profile or JobSeekerProfile(user=request.user), prefix='projects',
+        )
     if request.method == "POST":
         form = form_class(request.POST, instance=existing_profile)
-        if form.is_valid():
+        form_valid = form.is_valid()
+        projects_valid = (project_formset is None or not project_formset.is_bound or project_formset.is_valid())
+        if form_valid and projects_valid:
             with transaction.atomic():
                 saved_profile = form.save(commit=False)
                 saved_profile.user = request.user
-                saved_profile.save()
+                if existing_profile:
+                    saved_profile.save(update_fields=[name for name in form.Meta.fields if name != 'skills'])
+                else:
+                    saved_profile.save()
                 form.save_m2m()
+                if project_formset is not None and project_formset.is_bound:
+                    project_formset.instance = saved_profile
+                    project_formset.save()
+            if not recruiter_view and not saved_profile.location_choice_made:
+                return redirect('accounts.profile_location')
             return redirect("accounts.profile")
     else:
         form = form_class(instance=existing_profile)
@@ -87,6 +108,7 @@ def profile(request):
                            else existing_profile.skills.all() if existing_profile else [])
     return render(request, template_name, {
         "form": form, "selected_skills": selected_skills,
+        "project_formset": project_formset, "profile": existing_profile,
     })
 
 
@@ -153,3 +175,37 @@ def public_profile(request, user_id):
             "is_recruiter_profile": False,
         },
     )
+
+
+@recruiter_required
+@never_cache
+@require_GET
+def candidates(request):
+    recruiter_profile = RecruiterProfile.objects.filter(user=request.user).first()
+    work_origin = recruiter_profile.work_location if recruiter_profile else None
+    override = request.session.get('candidate_search_origin')
+    origin = override or work_origin
+    params = request.GET.copy()
+    if not params.get('center') and origin:
+        params['center'] = origin['id']
+    form = CandidateSearchForm(params)
+    page_obj = city_page = None
+    if form.is_valid():
+        filters = form.cleaned_data
+        if filters.get('radius') and (not origin or filters['center'] != origin['id']):
+            form.add_error('radius', 'Your search center expired or changed. Choose it again.')
+        else:
+            matches = candidate_queryset(filters)
+            if filters.get('radius'):
+                matches, possible = radius_candidates(matches, origin, filters['radius'])
+                city_page = Paginator(possible, 10).get_page(request.GET.get('city_page'))
+            page_obj = Paginator(matches, 10).get_page(request.GET.get('page'))
+    params.pop('page', None)
+    params.pop('city_page', None)
+    return render(request, 'accounts/candidates.html', {
+        'form': form, 'page_obj': page_obj, 'city_page': city_page,
+        'origin': origin, 'using_work': bool(work_origin and not override),
+        'has_work_location': bool(work_origin), 'has_override': bool(override),
+        'filter_query': params.urlencode(),
+        'selected_skills': form.cleaned_data.get('skills', []),
+    })
