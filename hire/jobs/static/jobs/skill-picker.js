@@ -8,6 +8,13 @@
   let timer;
   let controller;
   let generation = 0;
+  let creating = false;
+  const form = picker.closest('form');
+
+  // Wait for an explicit catalog creation to finish before submitting the job.
+  form.addEventListener('submit', event => {
+    if (creating) event.preventDefault();
+  });
 
   function cancelSearch() {
     clearTimeout(timer);
@@ -40,6 +47,34 @@
     input.focus();
   }
 
+  async function createSkill(name, button) {
+    if (creating) return;
+    creating = true;
+    input.disabled = true;
+    button.disabled = true;
+    status.textContent = 'Adding skill…';
+    try {
+      const response = await fetch(picker.dataset.createUrl, {
+        method: 'POST',
+        headers: {'X-CSRFToken': form.querySelector('[name="csrfmiddlewaretoken"]').value},
+        body: new URLSearchParams({name}),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not add the skill. Try again.');
+      input.disabled = false;
+      addSkill(data.skill);
+    } catch (error) {
+      status.textContent = error instanceof SyntaxError
+        ? 'Could not add the skill. Refresh the page and try again.'
+        : error.message;
+    } finally {
+      creating = false;
+      input.disabled = false;
+      button.disabled = false;
+      input.focus();
+    }
+  }
+
   async function search(query, requestGeneration) {
     controller = new AbortController();
     const params = new URLSearchParams({q: query});
@@ -58,10 +93,21 @@
         item.append(button);
         suggestions.append(item);
       });
-      suggestions.hidden = data.results.length === 0;
+      const canAdd = picker.dataset.createUrl && !data.exact_match;
+      if (canAdd) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = `Add “${query}”`;
+        button.addEventListener('click', () => createSkill(query, button));
+        item.append(button);
+        suggestions.append(item);
+      }
+      suggestions.hidden = !data.results.length && !canAdd;
       status.textContent = data.results.length
         ? (data.has_more ? 'Showing 10 matches. Keep typing to narrow the list.' : 'Select a skill to add it.')
-        : 'No matching skills to add.';
+        : canAdd ? 'No exact match. Add this skill to the shared catalog, or try another search.'
+          : 'No matching skills to add.';
     } catch (error) {
       if (error.name !== 'AbortError' && requestGeneration === generation) {
         status.textContent = 'Could not load skills. Type again to retry.';

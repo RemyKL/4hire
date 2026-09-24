@@ -1,0 +1,36 @@
+{% extends 'jobs/base.html' %}
+{% load static %}
+{% block title %}{% if job %}Edit job{% else %}Post a job{% endif %}{% endblock %}
+{% block scripts %}<script src="{% static 'jobs/skill-picker.js' %}?v=2" defer></script>{% endblock %}
+{% block content %}
+  <h1>{% if job %}Edit job{% else %}Post a job{% endif %}</h1>
+  <p>{% if job %}Update your listing below.{% else %}Describe the opportunity and the skills you need.{% endif %} Fields are required unless marked optional.</p>
+  <form method="post" class="filters">
+    {% csrf_token %}
+    {% if form.errors %}<p role="alert">Please correct the errors below, then save again.</p>{% endif %}
+    {{ form.non_field_errors }}
+    <div class="filter-grid">
+      {% for field in form %}
+        {% if field.name != 'skills' and field.name != 'is_active' %}
+          <div class="field{% if field.name == 'description' %} full-width{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} (optional){% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <p class="hint">Salary is annual USD. Enter both salary amounts, or leave both blank.</p>
+    {% include 'jobs/skill_picker.html' %}
+    <div class="active-field">
+      <label for="{{ form.is_active.id_for_label }}">{{ form.is_active }} {{ form.is_active.label }}</label>
+      <small id="{{ form.is_active.auto_id }}_helptext">{{ form.is_active.help_text }}</small>
+      {{ form.is_active.errors }}
+    </div>
+    <div class="actions">
+      <button type="submit">{% if job %}Save changes{% else %}Post job{% endif %}</button>
+      <a href="{% url 'jobs:mine' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

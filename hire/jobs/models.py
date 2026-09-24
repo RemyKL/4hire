@@ -1,16 +1,38 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 
+from .skill_names import normalize_skill_name, skill_name_key
+
 
 class Skill(models.Model):
     name = models.CharField(max_length=80, unique=True)
+    name_key = models.CharField(max_length=240, unique=True, editable=False, blank=True)
 
     class Meta:
         ordering = ['name']
 
     def __str__(self):
         return self.name
+
+    def clean(self):
+        super().clean()
+        self._normalize_name()
+        if Skill.objects.filter(name_key=self.name_key).exclude(pk=self.pk).exists():
+            raise ValidationError({'name': 'A skill with this name already exists.'})
+
+    def _normalize_name(self):
+        self.name = normalize_skill_name(self.name)
+        if not self.name or len(self.name) > 80:
+            raise ValidationError({'name': 'Enter a skill name between 1 and 80 characters.'})
+        self.name_key = skill_name_key(self.name)
+
+    def save(self, *args, **kwargs):
+        self._normalize_name()
+        if kwargs.get('update_fields') is not None:
+            kwargs['update_fields'] = set(kwargs['update_fields']) | {'name', 'name_key'}
+        super().save(*args, **kwargs)
 
 
 class Job(models.Model):
@@ -32,6 +54,11 @@ class Job(models.Model):
     visa_sponsorship = models.BooleanField(null=True, blank=True, default=None)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    posted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='posted_jobs',
+    )
 
     class Meta:
         ordering = ['-created_at', '-pk']

@@ -1,6 +1,6 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}Recruiter Profile | 4Hire{% endblock %}
+{% block title %}Recruiter Profile{% endblock %}
 
 {% block content %}
 <section>
@@ -8,7 +8,7 @@
   <h1>Tell people about you</h1>
   <p>Add information about your company and recruiting work.</p>
 
-  <form method="post">
+  <form method="post" class="filters account-form">
     {% csrf_token %}
     <div class="form-section">
       <h2>Professional Information</h2>

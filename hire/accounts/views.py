@@ -4,6 +4,7 @@ from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db.models import Q
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -71,14 +72,22 @@ def profile(request):
     if request.method == "POST":
         form = form_class(request.POST, instance=existing_profile)
         if form.is_valid():
-            saved_profile = form.save(commit=False)
-            saved_profile.user = request.user
-            saved_profile.save()
+            with transaction.atomic():
+                saved_profile = form.save(commit=False)
+                saved_profile.user = request.user
+                saved_profile.save()
+                form.save_m2m()
             return redirect("accounts.profile")
     else:
         form = form_class(instance=existing_profile)
 
-    return render(request, template_name, {"form": form})
+    selected_skills = []
+    if not recruiter_view:
+        selected_skills = (form.cleaned_data.get('skills', []) if form.is_bound
+                           else existing_profile.skills.all() if existing_profile else [])
+    return render(request, template_name, {
+        "form": form, "selected_skills": selected_skills,
+    })
 
 
 @login_required
