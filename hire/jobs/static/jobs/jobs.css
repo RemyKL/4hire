@@ -18,10 +18,19 @@ p { margin: 10px 0; }
 .filters, .job { border: 1px solid #000; padding: 20px; margin: 24px 0; }
 .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .field label { display: block; font-weight: bold; margin-bottom: 6px; }
-input:not([type="hidden"]), select {
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea {
   width: 100%; min-height: 44px; padding: 8px;
   font: inherit; color: #000; background: #fff; border: 1px solid #000;
 }
+textarea { resize: vertical; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: #000; }
+.full-width { grid-column: 1 / -1; }
+.active-field { margin: 20px 0; }
+.active-field label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: bold; }
+.notice { border: 1px solid #000; padding: 12px; margin-bottom: 20px; }
+.form-section { margin-bottom: 24px; }
+.form-section .field { margin-bottom: 16px; }
+
 fieldset { min-width: 0; padding: 0; border: 0; margin: 20px 0; }
 legend { font-weight: bold; padding: 0; }
 small { display: block; }
@@ -51,3 +60,17 @@ dd { margin: 0; }
   .filter-grid { grid-template-columns: 1fr; }
   dl > div { grid-template-columns: 1fr; gap: 0; margin: 12px 0; }
 }
+
+/* Shared account and directory pages. */
+.account-form { max-width: 720px; }
+.account-form > p { margin: 0 0 20px; }
+.account-form label { display: block; font-weight: bold; margin-bottom: 6px; }
+.account-form .helptext { display: block; font-size: 0.875rem; margin-top: 6px; }
+.people-list { list-style: none; padding: 0; }
+.people-list h2 { margin-top: 0; }
+.profile-details { border: 1px solid #000; padding: 20px; overflow-wrap: anywhere; }
+.profile-details dt:not(:first-child) { margin-top: 20px; }
+main { overflow-wrap: anywhere; }
+
+input[type="radio"] { width: 18px; height: 18px; accent-color: #000; }
+.account-form #id_role label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: normal; }

@@ -1,0 +1,20 @@
+      <fieldset id="skill-picker" data-search-url="{% url 'jobs:skills' %}"{% if can_create_skills %} data-create-url="{% url 'jobs:skill_create' %}"{% endif %}>
+        <legend>Skills</legend>
+        <small id="id_skills_helptext">{{ form.skills.help_text }}</small>
+        <div id="selected-skills" class="selected-skills" aria-label="Selected skills">
+          {% for skill in selected_skills %}
+            <span class="skill-chip" data-skill-id="{{ skill.pk }}">
+              <span>{{ skill.name }}</span>
+              <input type="hidden" name="skills" value="{{ skill.pk }}">
+              <button type="button" aria-label="Remove {{ skill.name }}">×</button>
+            </span>
+          {% endfor %}
+        </div>
+        <label for="skill-query">Find a skill</label>
+        <input type="search" id="skill-query" placeholder="Type to find skills…" autocomplete="off"
+               maxlength="80" aria-describedby="id_skills_helptext skill-status" aria-controls="skill-suggestions">
+        <ul id="skill-suggestions" class="skill-suggestions" aria-label="Matching skills" hidden></ul>
+        <small id="skill-status" role="status" aria-live="polite">Type to find and add skills.</small>
+        <noscript><p>Enable JavaScript to find, add, or remove skills.</p></noscript>
+        {{ form.skills.errors }}
+      </fieldset>

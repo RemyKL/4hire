@@ -1,6 +1,9 @@
-{% extends "accounts/base.html" %}
+{% extends "jobs/base.html" %}
+{% load static %}
 
-{% block title %}Profile | 4Hire{% endblock %}
+{% block scripts %}<script src="{% static 'jobs/skill-picker.js' %}?v=2" defer></script>{% endblock %}
+
+{% block title %}Profile{% endblock %}
 
 {% block content %}
 <section>
@@ -8,8 +11,10 @@
   <h1>Tell recruiters about you</h1>
   <p>Add the information recruiters should see when they learn about you.</p>
 
-  <form method="post">
+  <form method="post" class="filters">
     {% csrf_token %}
+    {% if form.errors %}<p role="alert">Please correct the errors below, then save again.</p>{% endif %}
+    {{ form.non_field_errors }}
     <div class="form-section">
       <h2>About You</h2>
       <div class="field">
@@ -17,12 +22,7 @@
         {{ form.headline.label_tag }}
         {{ form.headline }}
       </div>
-      <div class="field">
-        {{ form.skills.errors }}
-        {{ form.skills.label_tag }}
-        {{ form.skills }}
-        <small>{{ form.skills.help_text }}</small>
-      </div>
+      {% include 'jobs/skill_picker.html' %}
     </div>
 
     <div class="form-section">
@@ -51,7 +51,7 @@
 
     <div class="form-section">
       <h2>Privacy</h2>
-      <div class="field">
+      <div class="field active-field">
         {{ form.visible_to_recruiters.errors }}
         <label>
           {{ form.visible_to_recruiters }}

@@ -28,7 +28,8 @@ class SkillPickerTests(TestCase):
         self.assertEqual([item['name'] for item in response.json()['results']], ['Python testing'])
 
     def test_suggestions_are_bounded_and_blank_search_returns_none(self):
-        Skill.objects.bulk_create([Skill(name=f'Skill {i:02}') for i in range(30)])
+        for i in range(30):
+            Skill.objects.create(name=f'Skill {i:02}')
         data = self.client.get('/jobs/skills/', {'q': 'skill'}).json()
         self.assertEqual(len(data['results']), 10)
         self.assertTrue(data['has_more'])

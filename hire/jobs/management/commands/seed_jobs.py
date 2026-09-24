@@ -2,6 +2,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from jobs.models import Job, Skill
+from jobs.skill_names import skill_name_key
 
 
 # Every company is explicitly marked as fictional. Title/company identify each
@@ -51,6 +52,9 @@ class Command(BaseCommand):
                 },
             )
             if created:
-                job.skills.set([Skill.objects.get_or_create(name=name)[0] for name in names])
+                job.skills.set([
+                    Skill.objects.get_or_create(name_key=skill_name_key(name), defaults={'name': name})[0]
+                    for name in names
+                ])
                 created_count += 1
         self.stdout.write(self.style.SUCCESS(f'Created {created_count} fictional demo jobs.'))
