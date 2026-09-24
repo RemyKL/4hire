@@ -31,4 +31,5 @@ class SharedSkillMigrationTests(TransactionTestCase):
             self.assertEqual(new.get_model('jobs', 'Skill').objects.count(), 2)
             self.assertEqual(list(new.get_model('jobs', 'Job').objects.get(pk=job.pk).skills.values_list('pk', flat=True)), [first.pk])
         finally:
-            MigrationExecutor(connection).migrate(after)
+            executor = MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes())

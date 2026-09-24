@@ -22,7 +22,7 @@ class ProfileSkillTests(TestCase):
 
     def test_profile_saves_and_displays_catalog_skills(self):
         self.client.force_login(self.user)
-        self.assertRedirects(self.client.post('/profile/', self.data()), '/profile/')
+        self.assertRedirects(self.client.post('/profile/', self.data()), '/profile/location/')
         profile = JobSeekerProfile.objects.get(user=self.user)
         self.assertEqual(list(profile.skills.all()), [self.python])
         page = self.client.get('/profile/')
@@ -55,3 +55,18 @@ class ProfileSkillTests(TestCase):
         self.client.post('/profile/', self.data(visible_to_recruiters=''))
         self.client.force_login(self.recruiter)
         self.assertEqual(self.client.get(f'/people/{self.user.pk}/').status_code, 404)
+
+    def test_saved_address_is_visible_only_in_owners_profile_editor(self):
+        JobSeekerProfile.objects.create(
+            user=self.user, headline='Engineer', location_mode='address',
+            location_choice_made=True, private_address='1105 Test Street',
+            city='Atlanta', region='Georgia', country='United States',
+            latitude=33.75, longitude=-84.39,
+        )
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get('/profile/'), '1105 Test Street')
+        self.assertContains(self.client.get('/profile/'), 'Saved address (private)')
+        self.assertNotContains(self.client.get(f'/people/{self.user.pk}/'), '1105 Test Street')
+        self.client.force_login(self.recruiter)
+        self.assertNotContains(self.client.get(f'/people/{self.user.pk}/'), '1105 Test Street')
+        self.assertNotContains(self.client.get('/candidates/'), '1105 Test Street')

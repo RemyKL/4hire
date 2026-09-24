@@ -10,7 +10,7 @@ release. From the repository root:
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'Django==5.0'
+python -m pip install -r requirements.txt
 cd hire
 python manage.py migrate
 python manage.py seed_jobs
@@ -96,6 +96,98 @@ chips. Select a suggestion to add it, or use its × button to remove it.
 `JobSeekerProfile.skills` is a many-to-many relationship to `jobs.Skill`.
 `skill_create` validates permissions and names; `skill_search` supplies
 suggestions. The shared picker template and JavaScript serve all three screens.
+
+## Candidate search (US12)
+
+Recruiters use **Find candidates** (`/candidates/`). All selected skills must
+match; location text matches public city/region/country, and project text matches
+project titles or descriptions. Filters combine with AND. Only active job seeker
+profiles visible to recruiters are included. Results are paginated and link to
+existing profiles. Candidates can add, edit, or remove up to 20 projects from
+Profile; project edits save atomically with profile edits.
+
+After their first profile save, job seekers go directly to **Location preferences**.
+They explicitly choose an address, city-only location, or no location. Confirming
+one of these choices completes this step; later profile edits do not repeat it.
+Profiles with no recorded choice show a reminder. Existing verified city/address
+preferences are marked complete by migration 0008.
+
+**Manage location preferences** on a saved seeker profile offers three choices:
+
+- **Address:** a private confirmed address is used for radius matching. Recruiter
+  pages show only the city/region/country, never the address or coordinates.
+- **City only:** the city point and optional bounding rectangle are saved. Any
+  previously saved private address and precise point are replaced.
+- **Do not use my location:** removes the saved location. The profile remains
+  discoverable when no location filter is supplied.
+
+Selecting **Find location** sends a POST to Django, which calls Geoapify. A
+notice beside the button explains this; there is no separate consent checkbox.
+Choose a returned match and confirm it before anything is saved. Address lookup
+requires overall confidence 1, a house number and street, and either a building
+full_match or a complete amenity address (full_match/inner_part) with explicit
+city, street, and building confidence all equal to 1. Lower-confidence places
+and street/city fallbacks remain rejected.
+Partial matches are rejected with a correction message, never silently accepted.
+This conservative rule can reject legitimate addresses with weaker data.
+Confirmation is not proof of residence or a guarantee of rooftop accuracy.
+
+Recruiters can save a verified private **Work location** from their profile. It
+is the default search center across sessions; it is not shown on public profiles.
+The collapsed **Distance (optional)** section lets them choose another center
+for the current session or return to their work location, then supply a radius
+of 1–500 miles. Address-based matches use straight-line geocoded distance, not
+travel time. City-only possibilities appear in a separate section when the city
+bounding rectangle overlaps the circle; without bounds, only the city center is
+checked. These are explicitly unconfirmed, approximate possibilities, not exact
+radius matches. No-location candidates are excluded from radius results. Each
+section has its own pagination. Centers are session-bound, so radius-search URLs
+cannot transfer a private center to another user/session.
+
+### Geoapify setup
+
+1. Create a free account/project at https://myprojects.geoapify.com/ and obtain
+   its Geocoding API key. Review the current quota and provider terms.
+2. Create `.env` beside this README and `.gitignore`, containing
+   `GEOAPIFY_API_KEY=your-key`. It is ignored by Git. Alternatively set the
+   server environment variable (which takes precedence):
+
+   ```sh
+   export GEOAPIFY_API_KEY="your-key"
+   cd hire
+   python manage.py migrate
+   python manage.py runserver 127.0.0.1:8001
+   ```
+
+   Stop the previous development server before restarting on the same port.
+   The project loads this one setting from the root `.env` automatically,
+   supporting plain or quoted values. Shell expressions are not executed.
+   Never commit the key or place it in JavaScript.
+3. Sign in as a job seeker, save a profile, open **Manage location preferences**,
+   and try a known address. Confirm the displayed match. Then sign in as a
+   recruiter, choose a search center and test a radius.
+
+Without a key, location lookups show a configuration message; profile/project
+editing and candidate searches without radius continue working. Provider errors
+leave the existing location intact. Tests mock external responses and require
+no key. A live smoke test verified a public library address, city lookup, and
+rejection of a city-only result submitted as an address.
+
+The application uses Python HTTPS with the certifi CA bundle (certificate
+verification stays enabled), with an 8-second
+lookup timeout and 10 lookups per user per minute. Pending confirmations expire
+in 10 minutes. Default Django local-memory caching is suitable for this
+single-process development setup; configure a shared cache before running
+multiple workers so confirmation storage and rate limits remain consistent.
+Do not log provider request URLs (they contain addresses and the API key).
+Inputs are transmitted to Geoapify only when the user selects Find location;
+provider privacy and attribution links appear in the interface.
+
+Location fields are optional, and existing profiles default to no shared location.
+US12 adds no job-location changes, map interface, clustering, saved searches,
+recommendations, messaging, or application workflow. Distance calculations run
+in Python after candidate filters and before pagination, appropriate for this
+small project; larger datasets should use indexed spatial database queries.
 
 ## Verification
 
