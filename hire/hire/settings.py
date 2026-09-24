@@ -1,4 +1,5 @@
 from pathlib import Path
+from .configuration import geoapify_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -115,3 +116,6 @@ LOGOUT_REDIRECT_URL = "home.index"
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Server-side only. Never put this key in templates or source control.
+GEOAPIFY_API_KEY = geoapify_key(BASE_DIR.parent / ".env")

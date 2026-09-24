@@ -1,0 +1,8 @@
+<article class="job">
+<h3><a href="{% url 'accounts.public_profile' candidate.user_id %}">{{ candidate.user.username }}</a></h3>
+<p>{{ candidate.headline }}</p>
+<p>{{ candidate.public_location|default:'Location not shared' }}</p>
+{% if approximate %}<p><strong>City-level location — distance cannot be confirmed.</strong> {% if not candidate.location_bounds %}Included using the city center; city boundaries are unavailable.{% else %}The city's approximate bounding area overlaps the search radius.{% endif %}</p>{% endif %}
+<p>Skills: {% for skill in candidate.skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% empty %}None listed{% endfor %}</p>
+{% for project in candidate.projects.all %}<p><strong>{{ project.title }}</strong> — {{ project.description|truncatechars:160 }}</p>{% endfor %}
+</article>
