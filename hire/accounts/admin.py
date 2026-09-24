@@ -15,6 +15,7 @@ class JobSeekerProfileAdmin(admin.ModelAdmin):
     list_display = ("user", "visible_to_recruiters")
     list_filter = ("visible_to_recruiters",)
     search_fields = ("user__username",)
+    filter_horizontal = ("skills",)
 
 
 @admin.register(RecruiterProfile)

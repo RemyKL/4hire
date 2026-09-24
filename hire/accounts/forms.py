@@ -33,13 +33,13 @@ class JobSeekerProfileForm(forms.ModelForm):
             "visible_to_recruiters",
         ]
         widgets = {
-            "skills": forms.Textarea(attrs={"rows": 4}),
+            "skills": forms.MultipleHiddenInput,
             "education": forms.Textarea(attrs={"rows": 4}),
             "work_experience": forms.Textarea(attrs={"rows": 6}),
             "links": forms.Textarea(attrs={"rows": 3}),
         }
         help_texts = {
-            "skills": "List your skills.",
+            "skills": "Search the shared catalog and select your skills.",
             "links": "Add additional links (LinkedIn, GitHub, etc.).",
         }
 

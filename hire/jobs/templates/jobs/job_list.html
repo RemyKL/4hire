@@ -1,16 +1,8 @@
+{% extends 'jobs/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Search jobs | 4hire</title>
-  <link rel="stylesheet" href="{% static 'jobs/jobs.css' %}">
-  <script src="{% static 'jobs/skill-picker.js' %}" defer></script>
-</head>
-<body>
-  <header><a href="{% url 'home.index' %}">4hire</a></header>
-  <main>
+{% block title %}Search jobs{% endblock %}
+{% block scripts %}<script src="{% static 'jobs/skill-picker.js' %}?v=2" defer></script>{% endblock %}
+{% block content %}
     <h1>Search jobs</h1>
     <p>Find opportunities that match your needs.</p>
 
@@ -33,26 +25,7 @@
           {% endif %}
         {% endfor %}
       </div>
-      <fieldset id="skill-picker" data-search-url="{% url 'jobs:skills' %}">
-        <legend>Skills</legend>
-        <small id="id_skills_helptext">{{ form.skills.help_text }}</small>
-        <div id="selected-skills" class="selected-skills" aria-label="Selected skills">
-          {% for skill in selected_skills %}
-            <span class="skill-chip" data-skill-id="{{ skill.pk }}">
-              <span>{{ skill.name }}</span>
-              <input type="hidden" name="skills" value="{{ skill.pk }}">
-              <button type="button" aria-label="Remove {{ skill.name }}">×</button>
-            </span>
-          {% endfor %}
-        </div>
-        <label for="skill-query">Find a skill</label>
-        <input type="search" id="skill-query" placeholder="Type to find skills…" autocomplete="off"
-               maxlength="80" aria-describedby="id_skills_helptext skill-status" aria-controls="skill-suggestions">
-        <ul id="skill-suggestions" class="skill-suggestions" aria-label="Matching skills" hidden></ul>
-        <small id="skill-status" role="status" aria-live="polite">Type to find and add skills.</small>
-        <noscript><p>Enable JavaScript to find, add, or remove skills.</p></noscript>
-        {{ form.skills.errors }}
-      </fieldset>
+      {% include 'jobs/skill_picker.html' %}
       <p class="hint">Salary matches overlapping ranges in annual USD. Jobs without a listed salary are excluded when filtering by salary.</p>
       <div class="actions">
         <button type="submit">Search</button>
@@ -93,6 +66,4 @@
         </nav>
       {% endif %}
     {% endif %}
-  </main>
-</body>
-</html>
+{% endblock %}

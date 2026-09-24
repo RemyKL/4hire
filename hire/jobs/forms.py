@@ -1,6 +1,14 @@
 from django import forms
 
 from .models import Job, Skill
+from .skill_names import normalize_skill_name
+
+
+class SkillNameForm(forms.Form):
+    name = forms.CharField(max_length=80)
+
+    def clean_name(self):
+        return normalize_skill_name(self.cleaned_data['name'])
 
 
 class JobSearchForm(forms.Form):
@@ -35,3 +43,25 @@ class JobSearchForm(forms.Form):
         if minimum is not None and maximum is not None and minimum > maximum:
             self.add_error('salary_max', 'Maximum salary must be at least the minimum.')
         return data
+
+
+class JobForm(forms.ModelForm):
+    description = forms.CharField(widget=forms.Textarea(attrs={'rows': 6}))
+
+    class Meta:
+        model = Job
+        fields = [
+            'title', 'company', 'description', 'city', 'region', 'country',
+            'salary_min', 'salary_max', 'work_arrangement', 'visa_sponsorship',
+            'skills', 'is_active',
+        ]
+        widgets = {'skills': forms.MultipleHiddenInput}
+        labels = {
+            'salary_min': 'Minimum salary (USD/year)',
+            'salary_max': 'Maximum salary (USD/year)',
+            'is_active': 'Active listing',
+        }
+        help_texts = {
+            'skills': 'Add the skills needed for this role.',
+            'is_active': 'Active listings appear in public job search. Uncheck to hide this listing.',
+        }

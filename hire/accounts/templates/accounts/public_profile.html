@@ -1,13 +1,13 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}{{ person.username }} | 4Hire{% endblock %}
+{% block title %}{{ person.username }}{% endblock %}
 
 {% block content %}
 <section>
   <h1>{{ person.username }}</h1>
 
   {% if is_recruiter_profile %}
-    <dl>
+    <dl class="profile-details">
       <dt>Role</dt>
       <dd>Recruiter</dd>
 
@@ -35,7 +35,7 @@
       {% endif %}
     </dl>
   {% else %}
-    <dl>
+    <dl class="profile-details">
       <dt>Role</dt>
       <dd>Job Seeker</dd>
 
@@ -43,7 +43,7 @@
       <dd>{{ profile.headline|default:"No headline listed." }}</dd>
 
       <dt>Skills</dt>
-      <dd>{{ profile.skills|linebreaksbr }}</dd>
+      <dd>{% for skill in profile.skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% empty %}No skills listed.{% endfor %}</dd>
 
       <dt>Education</dt>
       <dd>{{ profile.education|linebreaksbr }}</dd>

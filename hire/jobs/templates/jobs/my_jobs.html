@@ -1,0 +1,28 @@
+{% extends 'jobs/base.html' %}
+{% block title %}My jobs{% endblock %}
+{% block content %}
+  <h1>My jobs</h1>
+  <p>Manage your listings. Only active jobs appear in public search.</p>
+  <p><a href="{% url 'jobs:create' %}">Post a job</a></p>
+  <p>{{ page_obj.paginator.count }} listing{{ page_obj.paginator.count|pluralize }} · Newest first</p>
+  {% for job in page_obj %}
+    <article class="job">
+      <h2>{{ job.title }}</h2>
+      <p>{{ job.company }} · {% if job.is_active %}Active{% else %}Inactive{% endif %}</p>
+      <p>{{ job.location }} · {{ job.get_work_arrangement_display }}</p>
+      <p>{{ job.salary_display }}</p>
+      <p>Skills: {% for skill in job.skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not listed{% endfor %}</p>
+      <p>Updated {{ job.updated_at|date:'M j, Y, g:i a' }}</p>
+      <a href="{% url 'jobs:edit' job.pk %}" aria-label="Edit {{ job.title }}">Edit job</a>
+    </article>
+  {% empty %}
+    <p class="empty">You haven’t posted any jobs yet. Post your first opening to get started.</p>
+  {% endfor %}
+  {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="My jobs pages">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}
