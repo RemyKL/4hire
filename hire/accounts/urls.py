@@ -1,13 +1,11 @@
-from django.urls import path
+from django.urls import include, path
 
-from . import views, location_views
+from jobs import views as jobs_views
+
+from . import views
 
 
 urlpatterns = [
-    path('profile/work-location/', location_views.work_location, name='accounts.work_location'),
-    path('candidates/', views.candidates, name='accounts.candidates'),
-    path('candidates/location/', location_views.search_location, name='accounts.search_location'),
-    path('profile/location/', location_views.profile_location, name='accounts.profile_location'),
     path("signup/", views.signup, name="accounts.signup"),
     path("login/", views.login, name="accounts.login"),
     path("logout/", views.logout, name="accounts.logout"),
@@ -18,4 +16,7 @@ urlpatterns = [
         views.public_profile,
         name="accounts.public_profile",
     ),
+    path("candidates/", views.candidates, name="accounts.candidates"),
+    path("skills/search/", jobs_views.skill_search, name="skills.search"),
+    path("profile/projects/add/", views.add_project, name="accounts.add_project"),
 ]

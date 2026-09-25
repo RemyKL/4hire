@@ -1,67 +1,102 @@
 from django import forms
 
-from .models import Job, Skill
-from .skill_names import normalize_skill_name
-
-
-class SkillNameForm(forms.Form):
-    name = forms.CharField(max_length=80)
-
-    def clean_name(self):
-        return normalize_skill_name(self.cleaned_data['name'])
-
+from .models import Skill, Job
 
 class JobSearchForm(forms.Form):
-    title = forms.CharField(required=False, max_length=200, label='Job title')
-    location = forms.CharField(
-        required=False, max_length=120, help_text='City, region, or country.',
+    title = forms.CharField(required = False, max_length=255)
+    company = forms.CharField(required = False, max_length=255)
+
+    salary_minimum = forms.DecimalField(required = False, min_value=0, max_digits=10, decimal_places=2)
+    salary_maximum = forms.DecimalField(required = False, min_value=0, max_digits=10, decimal_places=2)
+
+    city = forms.CharField(required = False, max_length=100)
+    region = forms.CharField(required = False, max_length=100)
+    country = forms.CharField(required = False, max_length=100)
+
+    work_type = forms.ChoiceField(
+        required = False,
+        choices = [
+            ("", "Any"),
+            ("remote", "Remote"),
+            ("on-site", "On-site"),
+        ]
     )
-    skills = forms.ModelMultipleChoiceField(
-        queryset=Skill.objects.all(), required=False,
-        widget=forms.MultipleHiddenInput,
-        help_text='Jobs must include every selected skill.',
-    )
-    salary_min = forms.IntegerField(
-        required=False, min_value=0, max_value=2147483647,
-        label='Minimum salary (USD/year)',
-    )
-    salary_max = forms.IntegerField(
-        required=False, min_value=0, max_value=2147483647,
-        label='Maximum salary (USD/year)',
-    )
-    work_arrangement = forms.ChoiceField(
-        required=False,
-        choices=[('', 'Any')] + list(Job.WorkArrangement.choices),
-    )
+
     visa_sponsorship = forms.ChoiceField(
-        required=False, choices=[('', 'Any'), ('yes', 'Yes'), ('no', 'No')],
+        required = False,
+        choices = [
+            ("", "Any"),
+            ("yes", "Yes"),
+            ("no", "No"),
+        ]
+    )
+
+    skills = forms.ModelMultipleChoiceField(
+        required = False,
+        queryset = Skill.objects.all(),
+        widget = forms.MultipleHiddenInput
     )
 
     def clean(self):
-        data = super().clean()
-        minimum, maximum = data.get('salary_min'), data.get('salary_max')
-        if minimum is not None and maximum is not None and minimum > maximum:
-            self.add_error('salary_max', 'Maximum salary must be at least the minimum.')
-        return data
+        cleaned_data = super().clean()
+
+        minimum_salary = cleaned_data.get("salary_minimum")
+        maximum_salary = cleaned_data.get("salary_maximum")
+
+        if (minimum_salary is not None and maximum_salary is not None and minimum_salary > maximum_salary):
+            self.add_error("salary_minimum", "Minimum salary cannot be greater than maximum salary.")
+
+
+        return cleaned_data
 
 
 class JobForm(forms.ModelForm):
-    description = forms.CharField(widget=forms.Textarea(attrs={'rows': 6}))
-
     class Meta:
         model = Job
         fields = [
-            'title', 'company', 'description', 'city', 'region', 'country',
-            'salary_min', 'salary_max', 'work_arrangement', 'visa_sponsorship',
-            'skills', 'is_active',
+            "title",
+            "company",
+            "description",
+            "skills",
+            "city",
+            "region",
+            "country",
+            "salary_minimum",
+            "salary_maximum",
+            "remote",
+            "visa_sponsorship",
         ]
-        widgets = {'skills': forms.MultipleHiddenInput}
-        labels = {
-            'salary_min': 'Minimum salary (USD/year)',
-            'salary_max': 'Maximum salary (USD/year)',
-            'is_active': 'Active listing',
+        widgets = {
+            "skills": forms.MultipleHiddenInput(),
         }
-        help_texts = {
-            'skills': 'Add the skills needed for this role.',
-            'is_active': 'Active listings appear in public job search. Uncheck to hide this listing.',
-        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        minimum = cleaned_data.get("salary_minimum")
+        maximum = cleaned_data.get("salary_maximum")
+
+        if (
+            minimum is not None
+            and maximum is not None
+            and minimum > maximum
+        ):
+            self.add_error(
+                "salary_maximum",
+                "Maximum salary must be at least the minimum.",
+            )
+
+        return cleaned_data
+
+class SkillCreationForm(forms.ModelForm):
+    class Meta:
+        model = Skill
+        fields = ["name"]
+
+    def clean_name(self):
+        name = self.cleaned_data.get("name")
+        if not name:
+            raise forms.ValidationError("Enter a skill name")
+
+        return name
+

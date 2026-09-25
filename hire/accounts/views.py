@@ -4,17 +4,13 @@ from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db.models import Q
-from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import JobSeekerProfileForm, RecruiterProfileForm, SignUpForm, ProjectFormSet, CandidateSearchForm
-from django.core.paginator import Paginator
-from django.views.decorators.http import require_GET
-from django.views.decorators.cache import never_cache
-from jobs.permissions import recruiter_required
-from .selectors import candidate_queryset, radius_candidates
-from .models import JobSeekerProfile, RecruiterProfile, UserRole
+from jobs.models import Skill
+
+from .forms import CandidateSearchForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
+from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
 
 User = get_user_model()
 
@@ -74,42 +70,25 @@ def profile(request):
 
     existing_profile = profile_model.objects.filter(user=request.user).first()
 
-    project_formset = None
-    if not recruiter_view:
-        project_formset = ProjectFormSet(
-            request.POST if request.method == 'POST' and 'projects-TOTAL_FORMS' in request.POST else None,
-            instance=existing_profile or JobSeekerProfile(user=request.user), prefix='projects',
-        )
+    if existing_profile and not recruiter_view:
+        projects = existing_profile.projects.all()
+        selected_skills = existing_profile.skills.all()
+    else:
+        projects = Project.objects.none()
+        selected_skills = Skill.objects.none()
+
     if request.method == "POST":
         form = form_class(request.POST, instance=existing_profile)
-        form_valid = form.is_valid()
-        projects_valid = (project_formset is None or not project_formset.is_bound or project_formset.is_valid())
-        if form_valid and projects_valid:
-            with transaction.atomic():
-                saved_profile = form.save(commit=False)
-                saved_profile.user = request.user
-                if existing_profile:
-                    saved_profile.save(update_fields=[name for name in form.Meta.fields if name != 'skills'])
-                else:
-                    saved_profile.save()
-                form.save_m2m()
-                if project_formset is not None and project_formset.is_bound:
-                    project_formset.instance = saved_profile
-                    project_formset.save()
-            if not recruiter_view and not saved_profile.location_choice_made:
-                return redirect('accounts.profile_location')
+        if form.is_valid():
+            saved_profile = form.save(commit=False)
+            saved_profile.user = request.user
+            saved_profile.save()
+            form.save_m2m()
             return redirect("accounts.profile")
     else:
         form = form_class(instance=existing_profile)
 
-    selected_skills = []
-    if not recruiter_view:
-        selected_skills = (form.cleaned_data.get('skills', []) if form.is_bound
-                           else existing_profile.skills.all() if existing_profile else [])
-    return render(request, template_name, {
-        "form": form, "selected_skills": selected_skills,
-        "project_formset": project_formset, "profile": existing_profile,
-    })
+    return render(request, template_name, {"form": form, "projects": projects, "selected_skills": selected_skills})
 
 
 @login_required
@@ -176,36 +155,64 @@ def public_profile(request, user_id):
         },
     )
 
-
-@recruiter_required
-@never_cache
-@require_GET
+@login_required
 def candidates(request):
-    recruiter_profile = RecruiterProfile.objects.filter(user=request.user).first()
-    work_origin = recruiter_profile.work_location if recruiter_profile else None
-    override = request.session.get('candidate_search_origin')
-    origin = override or work_origin
-    params = request.GET.copy()
-    if not params.get('center') and origin:
-        params['center'] = origin['id']
-    form = CandidateSearchForm(params)
-    page_obj = city_page = None
+    if not is_recruiter(request.user):
+        return redirect("accounts.people")
+
+    form = CandidateSearchForm(request.GET)
+    candidates = User.objects.select_related("account_role", "jobseekerprofile").filter(
+        account_role__role=UserRole.Role.JOB_SEEKER,
+        jobseekerprofile__visible_to_recruiters=True,
+    )
+    skills = Skill.objects.none()
+
+    candidates = candidates.order_by("username", "pk")
+
     if form.is_valid():
-        filters = form.cleaned_data
-        if filters.get('radius') and (not origin or filters['center'] != origin['id']):
-            form.add_error('radius', 'Your search center expired or changed. Choose it again.')
-        else:
-            matches = candidate_queryset(filters)
-            if filters.get('radius'):
-                matches, possible = radius_candidates(matches, origin, filters['radius'])
-                city_page = Paginator(possible, 10).get_page(request.GET.get('city_page'))
-            page_obj = Paginator(matches, 10).get_page(request.GET.get('page'))
-    params.pop('page', None)
-    params.pop('city_page', None)
-    return render(request, 'accounts/candidates.html', {
-        'form': form, 'page_obj': page_obj, 'city_page': city_page,
-        'origin': origin, 'using_work': bool(work_origin and not override),
-        'has_work_location': bool(work_origin), 'has_override': bool(override),
-        'filter_query': params.urlencode(),
-        'selected_skills': form.cleaned_data.get('skills', []),
-    })
+        city = form.cleaned_data.get("city")
+        region = form.cleaned_data.get("region")
+        country = form.cleaned_data.get("country")
+        skills = form.cleaned_data.get("skills", Skill.objects.none())
+        projects = form.cleaned_data.get("projects")
+
+        if projects:
+            candidates = candidates.filter(
+                Q(jobseekerprofile__projects__name__icontains=projects) |
+                Q(jobseekerprofile__projects__description__icontains=projects)
+            ).distinct()
+
+        if city:
+            candidates = candidates.filter(jobseekerprofile__city__icontains=city)
+        if region:
+            candidates = candidates.filter(jobseekerprofile__region__icontains=region)
+        if country:
+            candidates = candidates.filter(jobseekerprofile__country__icontains=country)
+        if skills:
+            for skill in skills:
+                candidates = candidates.filter(jobseekerprofile__skills=skill)
+
+        candidates = candidates.distinct().order_by("username", "pk")
+
+    return render(request, "accounts/candidates.html", {"candidates": candidates, "form": form, "selected_skills": skills})
+
+    
+    
+@login_required
+def add_project(request):
+    if is_recruiter(request.user):
+        return redirect("accounts.profile")
+
+    profile = get_object_or_404(JobSeekerProfile, user=request.user)
+
+    if request.method == "POST":
+        form = ProjectForm(request.POST)
+        if form.is_valid():
+            project = form.save(commit=False)
+            project.profile = profile
+            project.save()
+            return redirect("accounts.profile")
+    else:
+        form = ProjectForm()
+
+    return render(request, "accounts/project_form.html", {"form": form})

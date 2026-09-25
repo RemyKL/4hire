@@ -1,62 +1,75 @@
-{% extends 'jobs/base.html' %}
-{% load static %}
-{% block title %}Find candidates{% endblock %}
-{% block scripts %}<script src="{% static 'jobs/skill-picker.js' %}?v=2" defer></script>{% endblock %}
+{% extends "accounts/base.html" %} 
+{% block title %}People | 4Hire{% endblock %}
+{% load static %} 
 {% block content %}
-<h1>Find candidates</h1>
-<p>Search profiles that allow recruiter visibility. Candidates must match all selected skills and filters.</p>
-<form method="get" class="filters">
-{{ form.non_field_errors }}{{ form.center }}{{ form.center.errors }}
-<div class="filter-grid">
-<div class="field">{{ form.location.label_tag }}{{ form.location }}{{ form.location.errors }}</div>
-<div class="field">{{ form.projects.label_tag }}{{ form.projects }}{{ form.projects.errors }}</div>
-</div>
-{% include 'jobs/skill_picker.html' %}
-<details class="distance-filter" {% if form.radius.value or form.radius.errors %}open{% endif %}>
-<summary>Distance{% if form.radius.value %} · {{ form.radius.value }} miles{% else %} (optional){% endif %}</summary>
-<div class="distance-controls">
-<div>
-<strong>{% if using_work %}Your work location{% else %}Search from{% endif %}</strong>
-{% if origin %}<p>{{ origin.formatted }}</p>{% else %}<p>No location selected.</p>{% endif %}
-<button class="text-button change-location" type="submit" formaction="{% url 'accounts.search_location' %}" formmethod="get">{% if origin %}Change location{% else %}Choose location{% endif %}</button>
-{% if has_override and has_work_location %}<button class="text-button" type="submit" form="use-work-location">Use work location</button>{% endif %}
-{% if not has_work_location %}<small><a href="{% url 'accounts.profile' %}">Set a default in your profile</a></small>{% endif %}
-</div>
-<div class="field">{{ form.radius.label_tag }}{{ form.radius }}{{ form.radius.errors }}
-<small>Leave blank for any distance.</small></div>
-</div>
-<p class="hint">Straight-line distance, not driving distance. City-only matches appear separately.</p>
-</details>
-<div class="actions"><button>Search candidates</button><a href="{% url 'accounts.candidates' %}">Clear filters</a></div>
-</form>
-{% if has_override and has_work_location %}<form id="use-work-location" method="post" action="{% url 'accounts.search_location' %}">{% csrf_token %}<input type="hidden" name="action" value="use_work">
-{% for skill in selected_skills %}<input type="hidden" name="skills" value="{{ skill.pk }}">{% endfor %}
-<input type="hidden" name="location" value="{{ form.location.value|default_if_none:'' }}">
-<input type="hidden" name="projects" value="{{ form.projects.value|default_if_none:'' }}">
-<input type="hidden" name="radius" value="{{ form.radius.value|default_if_none:'' }}">
-</form>{% endif %}
-{% if page_obj != None %}
-<h2>{% if form.cleaned_data.radius %}Address-based matches{% else %}Candidates{% endif %} ({{ page_obj.paginator.count }})</h2>
-{% if form.cleaned_data.radius %}<p>Within {{ form.cleaned_data.radius }} miles based on confirmed geocoded addresses. Locations are self-reported; coordinates may have some error.</p>{% endif %}
-{% for candidate in page_obj %}{% include 'accounts/candidate_card.html' with approximate=False %}{% empty %}<p class="notice">No candidates match these filters. Try removing a skill or widening the location search.</p>{% endfor %}
-{% if page_obj.paginator.num_pages > 1 %}<nav class="pagination" aria-label="Candidate pages">
-{% if page_obj.has_previous %}<a href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}{% if city_page %}&amp;city_page={{ city_page.number }}{% endif %}">Previous</a>{% endif %}
-<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-{% if page_obj.has_next %}<a href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}{% if city_page %}&amp;city_page={{ city_page.number }}{% endif %}">Next</a>{% endif %}
-</nav>{% endif %}
-{% endif %}
-{% if city_page != None %}
-<section aria-label="Possible city matches">
-<h2>Possible matches — city-level location ({{ city_page.paginator.count }})</h2>
-<p>These candidates match your other filters, but we cannot confirm that they are inside the radius. Candidates without a shared location are not included.</p>
-<details class="result-help"><summary>How city-only matches are included</summary><p>We check whether the city’s approximate bounding area overlaps your radius. If that area is unavailable, we use the city center. Neither confirms a candidate’s actual distance.</p></details>
-{% for candidate in city_page %}{% include 'accounts/candidate_card.html' with approximate=True %}{% empty %}<p>No city-level possibilities for this search.</p>{% endfor %}
-{% if city_page.paginator.num_pages > 1 %}<nav class="pagination" aria-label="City possibility pages">
-{% if city_page.has_previous %}<a href="?{{ filter_query }}&amp;city_page={{ city_page.previous_page_number }}&amp;page={{ page_obj.number }}">Previous city matches</a>{% endif %}
-<span>Page {{ city_page.number }} of {{ city_page.paginator.num_pages }}</span>
-{% if city_page.has_next %}<a href="?{{ filter_query }}&amp;city_page={{ city_page.next_page_number }}&amp;page={{ page_obj.number }}">Next city matches</a>{% endif %}
-</nav>{% endif %}
+<section>
+  <h1>Candidates</h1>
+
+  <hr />
+  <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 2rem">
+    <div style="display: flex; flex-direction: column; gap: 1rem">
+      {% for candidate in candidates %}
+
+      <div>
+        <h2>
+          <a href="{% url 'accounts.public_profile' candidate.id %}">
+            {{ candidate.username }}
+          </a>
+        </h2>
+
+        <p>Job Seeker</p>
+        {% if candidate.jobseekerprofile.headline %}
+        <p>{{ candidate.jobseekerprofile.headline }}</p>
+        {% elif candidate.jobseekerprofile %}
+        <p>No headline listed.</p>
+        {% else %}
+        <p>No profile listed.</p>
+        {% endif %}
+        <hr>
+      </div>
+      
+
+      {% empty %}
+      <p>No other people are available yet.</p>
+      {% endfor %}
+    </div>
+    <div>
+      <h3>Search Filters</h3>
+      <form method="get">
+        {{ form.errors }} 
+        {{ form.city.label_tag }} 
+        {{ form.city }} 
+        {{ form.region.label_tag }}
+        {{ form.region }} 
+        {{ form.country.label_tag }} 
+        {{ form.country }}
+
+        {{ form.projects.label_tag }} 
+        {{ form.projects }}
+
+        <label for="skill-search">Skills</label>
+        <input
+          id="skill-search"
+          type="search"
+          placeholder="Search skills"
+          autocomplete="off"
+          data-search-url="{% url 'skills.search' %}"
+        />
+        <div id="skill-results"></div>
+        <div id="selected-skills">
+          {% for skill in selected_skills %}
+          <span data-skill-id="{{ skill.id }}">
+            {{ skill.name }}
+            <button type="button" class="remove-skill">x</button>
+
+            <input type="hidden" name="skills" value="{{ skill.id }}" />
+          </span>
+          {% endfor %}
+        </div>
+        <button type="submit">Apply Filters</button>
+      </form>
+    </div>
+  </div>
 </section>
-{% endif %}
-{% include 'accounts/geocoding_credit.html' %}
+<script src="{% static 'jobs/skill-picker.js' %}" defer></script>
 {% endblock %}
