@@ -1,0 +1,44 @@
+{% extends "accounts/base.html" %}
+
+{% load static %}
+{% block title %}Post Job | 4Hire{% endblock %}
+
+{% block content %}
+    <h1>Post Job</h1>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+        {% if field.name != "skills" %}
+        <div>
+            {{ field.errors }}
+            {{ field.label_tag }}
+            {{ field }}
+            </div>
+        {% endif %}
+        {% endfor %}
+
+        {{ form.skills.errors }}
+
+        <label for="skill-search">Skills</label>
+        <input id="skill-search" type="search" placeholder="Search skills" autocomplete="off" data-search-url="{% url 'skills.search' %}" data-create-url="{% url 'skills.create' %}">
+        <div id="skill-results"></div>
+        <div id="selected-skills">
+            {% for skill in selected_skills %}
+                <span data-skill-id="{{ skill.id }}">
+                    {{ skill.name }}
+                    <button type="button" class="remove-skill">x</button>
+
+                    <input type="hidden" name="skills" value="{{ skill.id }}">
+                </span>
+            {% endfor %}
+        </div>
+
+        <button type="submit">Post Job</button>
+    </form>
+
+    <a href="{% url 'jobs.my_jobs' %}">Cancel</a>
+
+    <script src="{% static 'jobs/skill-adder.js' %}" defer></script>
+{% endblock %}

@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Skill
+from .models import Skill, Job
 
 class JobSearchForm(forms.Form):
     title = forms.CharField(required = False, max_length=255)
@@ -48,4 +48,55 @@ class JobSearchForm(forms.Form):
 
 
         return cleaned_data
+
+
+class JobForm(forms.ModelForm):
+    class Meta:
+        model = Job
+        fields = [
+            "title",
+            "company",
+            "description",
+            "skills",
+            "city",
+            "region",
+            "country",
+            "salary_minimum",
+            "salary_maximum",
+            "remote",
+            "visa_sponsorship",
+        ]
+        widgets = {
+            "skills": forms.MultipleHiddenInput(),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        minimum = cleaned_data.get("salary_minimum")
+        maximum = cleaned_data.get("salary_maximum")
+
+        if (
+            minimum is not None
+            and maximum is not None
+            and minimum > maximum
+        ):
+            self.add_error(
+                "salary_maximum",
+                "Maximum salary must be at least the minimum.",
+            )
+
+        return cleaned_data
+
+class SkillCreationForm(forms.ModelForm):
+    class Meta:
+        model = Skill
+        fields = ["name"]
+
+    def clean_name(self):
+        name = self.cleaned_data.get("name")
+        if not name:
+            raise forms.ValidationError("Enter a skill name")
+
+        return name
 
