@@ -1,6 +1,6 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}Recruiter Profile{% endblock %}
+{% block title %}Recruiter Profile | 4Hire{% endblock %}
 
 {% block content %}
 <section>
@@ -8,7 +8,7 @@
   <h1>Tell people about you</h1>
   <p>Add information about your company and recruiting work.</p>
 
-  <form method="post" class="filters account-form">
+  <form method="post">
     {% csrf_token %}
     <div class="form-section">
       <h2>Professional Information</h2>
@@ -38,14 +38,6 @@
       </div>
     </div>
 
-    <div class="form-section">
-      <h2>Work location</h2>
-      <p>{{ profile.work_location.formatted|default:'No work location saved.' }}</p>
-      <p>Your private default for candidate distance searches.</p>
-      {% if profile %}<a href="{% url 'accounts.work_location' %}">{% if profile.work_location %}Change{% else %}Set{% endif %} work location</a>
-      <small>Save other profile changes before leaving this page.</small>
-      {% else %}<p>Save your profile, then add your work location.</p>{% endif %}
-    </div>
     <button class="button" type="submit">Save Profile</button>
   </form>
 </section>

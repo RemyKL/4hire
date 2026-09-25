@@ -1,6 +1,6 @@
 {% extends "accounts/base.html" %}
 
-{% block title %}People{% endblock %}
+{% block title %}People | 4Hire{% endblock %}
 
 {% block content %}
 <section>
@@ -12,9 +12,9 @@
   {% endif %}
 
   {% if people %}
-    <ul class="people-list">
+    <ul>
       {% for person in people %}
-        <li class="job">
+        <li>
           <h2>
             {% if person.account_role.role == "recruiter" and person.recruiter_profile %}
               <a href="{% url 'accounts.public_profile' person.id %}">
