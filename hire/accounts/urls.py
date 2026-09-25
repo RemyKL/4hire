@@ -1,5 +1,7 @@
 from django.urls import include, path
 
+from jobs import views as jobs_views
+
 from . import views
 
 
@@ -14,4 +16,7 @@ urlpatterns = [
         views.public_profile,
         name="accounts.public_profile",
     ),
+    path("candidates/", views.candidates, name="accounts.candidates"),
+    path("skills/search/", jobs_views.skill_search, name="skills.search"),
+    path("profile/projects/add/", views.add_project, name="accounts.add_project"),
 ]

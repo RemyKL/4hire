@@ -1,0 +1,75 @@
+{% extends "accounts/base.html" %} 
+{% block title %}People | 4Hire{% endblock %}
+{% load static %} 
+{% block content %}
+<section>
+  <h1>Candidates</h1>
+
+  <hr />
+  <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 2rem">
+    <div style="display: flex; flex-direction: column; gap: 1rem">
+      {% for candidate in candidates %}
+
+      <div>
+        <h2>
+          <a href="{% url 'accounts.public_profile' candidate.id %}">
+            {{ candidate.username }}
+          </a>
+        </h2>
+
+        <p>Job Seeker</p>
+        {% if candidate.jobseekerprofile.headline %}
+        <p>{{ candidate.jobseekerprofile.headline }}</p>
+        {% elif candidate.jobseekerprofile %}
+        <p>No headline listed.</p>
+        {% else %}
+        <p>No profile listed.</p>
+        {% endif %}
+        <hr>
+      </div>
+      
+
+      {% empty %}
+      <p>No other people are available yet.</p>
+      {% endfor %}
+    </div>
+    <div>
+      <h3>Search Filters</h3>
+      <form method="get">
+        {{ form.errors }} 
+        {{ form.city.label_tag }} 
+        {{ form.city }} 
+        {{ form.region.label_tag }}
+        {{ form.region }} 
+        {{ form.country.label_tag }} 
+        {{ form.country }}
+
+        {{ form.projects.label_tag }} 
+        {{ form.projects }}
+
+        <label for="skill-search">Skills</label>
+        <input
+          id="skill-search"
+          type="search"
+          placeholder="Search skills"
+          autocomplete="off"
+          data-search-url="{% url 'skills.search' %}"
+        />
+        <div id="skill-results"></div>
+        <div id="selected-skills">
+          {% for skill in selected_skills %}
+          <span data-skill-id="{{ skill.id }}">
+            {{ skill.name }}
+            <button type="button" class="remove-skill">x</button>
+
+            <input type="hidden" name="skills" value="{{ skill.id }}" />
+          </span>
+          {% endfor %}
+        </div>
+        <button type="submit">Apply Filters</button>
+      </form>
+    </div>
+  </div>
+</section>
+<script src="{% static 'jobs/skill-picker.js' %}" defer></script>
+{% endblock %}

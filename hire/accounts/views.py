@@ -7,8 +7,10 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import JobSeekerProfileForm, RecruiterProfileForm, SignUpForm
-from .models import JobSeekerProfile, RecruiterProfile, UserRole
+from jobs.models import Skill
+
+from .forms import CandidateSearchForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
+from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
 
 User = get_user_model()
 
@@ -68,17 +70,25 @@ def profile(request):
 
     existing_profile = profile_model.objects.filter(user=request.user).first()
 
+    if existing_profile and not recruiter_view:
+        projects = existing_profile.projects.all()
+        selected_skills = existing_profile.skills.all()
+    else:
+        projects = Project.objects.none()
+        selected_skills = Skill.objects.none()
+
     if request.method == "POST":
         form = form_class(request.POST, instance=existing_profile)
         if form.is_valid():
             saved_profile = form.save(commit=False)
             saved_profile.user = request.user
             saved_profile.save()
+            form.save_m2m()
             return redirect("accounts.profile")
     else:
         form = form_class(instance=existing_profile)
 
-    return render(request, template_name, {"form": form})
+    return render(request, template_name, {"form": form, "projects": projects, "selected_skills": selected_skills})
 
 
 @login_required
@@ -144,3 +154,65 @@ def public_profile(request, user_id):
             "is_recruiter_profile": False,
         },
     )
+
+@login_required
+def candidates(request):
+    if not is_recruiter(request.user):
+        return redirect("accounts.people")
+
+    form = CandidateSearchForm(request.GET)
+    candidates = User.objects.select_related("account_role", "jobseekerprofile").filter(
+        account_role__role=UserRole.Role.JOB_SEEKER,
+        jobseekerprofile__visible_to_recruiters=True,
+    )
+    skills = Skill.objects.none()
+
+    candidates = candidates.order_by("username", "pk")
+
+    if form.is_valid():
+        city = form.cleaned_data.get("city")
+        region = form.cleaned_data.get("region")
+        country = form.cleaned_data.get("country")
+        skills = form.cleaned_data.get("skills", Skill.objects.none())
+        projects = form.cleaned_data.get("projects")
+
+        if projects:
+            candidates = candidates.filter(
+                Q(jobseekerprofile__projects__name__icontains=projects) |
+                Q(jobseekerprofile__projects__description__icontains=projects)
+            ).distinct()
+
+        if city:
+            candidates = candidates.filter(jobseekerprofile__city__icontains=city)
+        if region:
+            candidates = candidates.filter(jobseekerprofile__region__icontains=region)
+        if country:
+            candidates = candidates.filter(jobseekerprofile__country__icontains=country)
+        if skills:
+            for skill in skills:
+                candidates = candidates.filter(jobseekerprofile__skills=skill)
+
+        candidates = candidates.distinct().order_by("username", "pk")
+
+    return render(request, "accounts/candidates.html", {"candidates": candidates, "form": form, "selected_skills": skills})
+
+    
+    
+@login_required
+def add_project(request):
+    if is_recruiter(request.user):
+        return redirect("accounts.profile")
+
+    profile = get_object_or_404(JobSeekerProfile, user=request.user)
+
+    if request.method == "POST":
+        form = ProjectForm(request.POST)
+        if form.is_valid():
+            project = form.save(commit=False)
+            project.profile = profile
+            project.save()
+            return redirect("accounts.profile")
+    else:
+        form = ProjectForm()
+
+    return render(request, "accounts/project_form.html", {"form": form})

@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from jobs.models import Job, Skill
 
-from .models import JobSeekerProfile, RecruiterProfile, UserRole
+from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
 
 
 @admin.register(UserRole)

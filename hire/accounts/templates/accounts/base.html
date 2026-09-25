@@ -52,6 +52,7 @@
         {% if user.is_authenticated %}
           {% if user.is_authenticated and user.account_role.role == "recruiter" %}
             <a href="{% url 'jobs.my_jobs' %}">My Jobs</a>
+            <a href="{% url 'accounts.candidates' %}">Candidates</a>
           {% endif %}
           <a href="{% url 'accounts.people' %}">People</a>
           <a href="{% url 'accounts.profile' %}">Profile</a>

@@ -3,6 +3,21 @@
 {% block title %}{{ person.username }} | 4Hire{% endblock %}
 
 {% block content %}
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 0.5rem 1rem;
+  }
+
+  dt {
+    font-weight: bold;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>
 <section>
   <h1>{{ person.username }}</h1>
 
@@ -43,7 +58,11 @@
       <dd>{{ profile.headline|default:"No headline listed." }}</dd>
 
       <dt>Skills</dt>
-      <dd>{{ profile.skills|linebreaksbr }}</dd>
+      {% for skill in profile.skills.all %}
+        {{ skill.name }}{% if not forloop.last %}, {% endif %}
+      {% empty %}
+        <dd>No skills listed.</dd>
+      {% endfor %}
 
       <dt>Education</dt>
       <dd>{{ profile.education|linebreaksbr }}</dd>
@@ -58,6 +77,19 @@
         {% else %}
           No links listed.
         {% endif %}
+      </dd>
+
+      <dt>Projects</dt>
+      <dd>
+        {% for project in profile.projects.all %}
+          <strong>{{ project.name }}</strong><br>
+          {{ project.description }}<br>
+          {% if project.link %}
+            <a href="{{ project.link }}" target="_blank">{{ project.link }}</a><br>
+          {% endif %}
+        {% empty %}
+          No projects listed.
+        {% endfor %}
       </dd>
     </dl>
   {% endif %}
