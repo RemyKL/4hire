@@ -1,0 +1,100 @@
+import json
+import math
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+from django.conf import settings
+
+
+class GeocodingError(Exception):
+    pass
+
+
+def geocode_location(city, region, country, zip_code=None):
+    if not zip_code or not zip_code.strip():
+        raise GeocodingError("A ZIP code is required for location lookup.")
+
+    location_parts = [
+        part.strip()
+        for part in (zip_code, city, region, country)
+        if part and part.strip()
+    ]
+
+    if not settings.GEOAPIFY_KEY:
+        raise GeocodingError("Location lookup is unavailable right now.")
+
+    query = urlencode(
+        {
+            "text": ", ".join(location_parts),
+            "type": "postcode",
+            "limit": 1,
+            "format": "json",
+            "apiKey": settings.GEOAPIFY_KEY,
+        }
+    )
+    url = f"https://api.geoapify.com/v1/geocode/search?{query}"
+
+    try:
+        with urlopen(url, timeout=10) as response:
+            payload = json.load(response)
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as error:
+        raise GeocodingError("The location could not be looked up.") from error
+
+    results = payload.get("results", [])
+    if not results or results[0].get("lat") is None or results[0].get("lon") is None:
+        raise GeocodingError("The location could not be found.")
+
+    try:
+        return float(results[0]["lat"]), float(results[0]["lon"])
+    except (TypeError, ValueError) as error:
+        raise GeocodingError("The location could not be read.") from error
+
+
+def distance_in_miles(latitude_one, longitude_one, latitude_two, longitude_two):
+    earth_radius_miles = 3958.8
+    latitude_one, longitude_one, latitude_two, longitude_two = map(
+        math.radians,
+        (latitude_one, longitude_one, latitude_two, longitude_two),
+    )
+    latitude_delta = latitude_two - latitude_one
+    longitude_delta = longitude_two - longitude_one
+    haversine = (
+        math.sin(latitude_delta / 2) ** 2
+        + math.cos(latitude_one)
+        * math.cos(latitude_two)
+        * math.sin(longitude_delta / 2) ** 2
+    )
+    return 2 * earth_radius_miles * math.asin(math.sqrt(haversine))
+
+
+def job_is_within_radius(job, profile):
+    if job.remote:
+        return True
+
+    if profile.commute_radius_miles is None:
+        return True
+
+    if not getattr(job, "zip_code", "") or not getattr(profile, "zip_code", ""):
+        return False
+
+    if any(
+        coordinate is None
+        for coordinate in (
+            job.latitude,
+            job.longitude,
+            profile.latitude,
+            profile.longitude,
+        )
+    ):
+        return False
+
+    return (
+        distance_in_miles(
+            profile.latitude,
+            profile.longitude,
+            job.latitude,
+            job.longitude,
+        )
+        <= profile.commute_radius_miles
+    )

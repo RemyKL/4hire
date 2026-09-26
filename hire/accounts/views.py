@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from jobs.models import Skill
+from hire.location import GeocodingError, geocode_location
 
 from .forms import CandidateSearchForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
 from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
@@ -77,14 +78,58 @@ def profile(request):
         projects = Project.objects.none()
         selected_skills = Skill.objects.none()
 
+    previous_location = None
+    if existing_profile and not recruiter_view:
+        previous_location = (
+            existing_profile.city,
+            existing_profile.zip_code,
+            existing_profile.region,
+            existing_profile.country,
+        )
+
     if request.method == "POST":
         form = form_class(request.POST, instance=existing_profile)
         if form.is_valid():
             saved_profile = form.save(commit=False)
             saved_profile.user = request.user
-            saved_profile.save()
-            form.save_m2m()
-            return redirect("accounts.profile")
+            if not recruiter_view:
+                current_location = (
+                    saved_profile.city,
+                    saved_profile.zip_code,
+                    saved_profile.region,
+                    saved_profile.country,
+                )
+                location_changed = current_location != previous_location
+                coordinates = (saved_profile.latitude, saved_profile.longitude)
+
+                if (
+                    saved_profile.commute_radius_miles is None
+                    or not saved_profile.zip_code
+                ):
+                    coordinates = None
+                elif location_changed or any(value is None for value in coordinates):
+                    try:
+                        coordinates = geocode_location(
+                            saved_profile.city,
+                            saved_profile.region,
+                            saved_profile.country,
+                            saved_profile.zip_code,
+                        )
+                    except GeocodingError as error:
+                        form.add_error("city", str(error))
+
+                if not form.errors:
+                    if coordinates is None:
+                        saved_profile.latitude = None
+                        saved_profile.longitude = None
+                    else:
+                        saved_profile.latitude, saved_profile.longitude = coordinates
+                    saved_profile.save()
+                    form.save_m2m()
+                    return redirect("accounts.profile")
+            else:
+                saved_profile.save()
+                return redirect("accounts.profile")
     else:
         form = form_class(instance=existing_profile)
 

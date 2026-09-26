@@ -1,6 +1,24 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _read_env_value(name):
+    value = os.environ.get(name)
+    if value:
+        return value
+
+    env_path = BASE_DIR.parent / ".env"
+    if not env_path.exists():
+        return ""
+
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        key, separator, env_value = line.partition("=")
+        if separator and key.strip() == name:
+            return env_value.strip().strip('"').strip("'")
+
+    return ""
 
 
 # Quick-start development settings - unsuitable for production
@@ -110,6 +128,7 @@ STATIC_URL = "static/"
 LOGIN_URL = "accounts.login"
 LOGIN_REDIRECT_URL = "home.index"
 LOGOUT_REDIRECT_URL = "home.index"
+GEOAPIFY_KEY = _read_env_value("GEOAPIFY_KEY")
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field

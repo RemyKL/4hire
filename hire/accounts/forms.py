@@ -34,8 +34,10 @@ class JobSeekerProfileForm(forms.ModelForm):
             "links",
             "visible_to_recruiters",
             "city",
+            "zip_code",
             "region",
             "country",
+            "commute_radius_miles",
         ]
 
         
@@ -49,6 +51,22 @@ class JobSeekerProfileForm(forms.ModelForm):
             "skills": "List your skills.",
             "links": "Add additional links (LinkedIn, GitHub, etc.).",
         }
+        labels = {
+            "zip_code": "ZIP code",
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        radius = cleaned_data.get("commute_radius_miles")
+        zip_code = cleaned_data.get("zip_code")
+
+        if radius is not None and not zip_code:
+            self.add_error(
+                "zip_code",
+                "Enter a ZIP code before setting a commute radius.",
+            )
+
+        return cleaned_data
 
 
 class RecruiterProfileForm(forms.ModelForm):
