@@ -59,6 +59,7 @@ class JobForm(forms.ModelForm):
             "description",
             "skills",
             "city",
+            "zip_code",
             "region",
             "country",
             "salary_minimum",
@@ -68,6 +69,9 @@ class JobForm(forms.ModelForm):
         ]
         widgets = {
             "skills": forms.MultipleHiddenInput(),
+        }
+        labels = {
+            "zip_code": "ZIP code",
         }
 
     def clean(self):
@@ -84,6 +88,12 @@ class JobForm(forms.ModelForm):
             self.add_error(
                 "salary_maximum",
                 "Maximum salary must be at least the minimum.",
+            )
+
+        if cleaned_data.get("remote") is False and not cleaned_data.get("zip_code"):
+            self.add_error(
+                "zip_code",
+                "Enter a ZIP code for on-site jobs.",
             )
 
         return cleaned_data

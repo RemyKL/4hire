@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -30,8 +31,23 @@ class JobSeekerProfile(models.Model):
     work_experience = models.TextField()
     links = models.TextField(blank=True)
     city = models.CharField(max_length=100, blank=True)
+    zip_code = models.CharField(
+        max_length=10,
+        blank=True,
+        default="",
+        verbose_name="ZIP code",
+    )
     region = models.CharField(max_length=100, blank=True)
     country = models.CharField(max_length=100, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    commute_radius_miles = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1)],
+        verbose_name="Preferred commute radius (miles)",
+        help_text="Leave blank if you do not want to filter jobs by commute distance.",
+    )
     visible_to_recruiters = models.BooleanField(
         default=True,
         verbose_name="Allow recruiters to view my profile",
