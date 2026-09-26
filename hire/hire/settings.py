@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from .configuration import env_value
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     "home",
     "accounts",
     "jobs",
+    "messaging",
 ]
 
 MIDDLEWARE = [
@@ -70,6 +72,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "messaging.context_processors.unread_messages",
             ],
         },
     },
@@ -134,3 +137,19 @@ GEOAPIFY_KEY = _read_env_value("GEOAPIFY_KEY")
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Outgoing email (recruiter outreach). Without EMAIL_HOST, emails print to the
+# runserver console instead of being delivered. Set these in .env or the
+# environment to send real mail over SMTP.
+_ENV_FILE = BASE_DIR.parent / ".env"
+EMAIL_HOST = env_value(_ENV_FILE, "EMAIL_HOST")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_PORT = int(env_value(_ENV_FILE, "EMAIL_PORT", default="587"))
+EMAIL_HOST_USER = env_value(_ENV_FILE, "EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env_value(_ENV_FILE, "EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = env_value(_ENV_FILE, "EMAIL_USE_TLS", default="true").lower() in ("1", "true", "yes")
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = env_value(_ENV_FILE, "DEFAULT_FROM_EMAIL", default="4hire <no-reply@4hire.local>")

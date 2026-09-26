@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block title %}Message {{ candidate.username }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Message {{ candidate.username }}</h1>
+  <p>Your message is delivered privately on 4hire. Neither of your email addresses is shared.</p>
+  {% include "messaging/message_form.html" %}
+  <p><a href="{% url 'accounts.public_profile' candidate.pk %}">Back to profile</a></p>
+</section>
+{% endblock %}

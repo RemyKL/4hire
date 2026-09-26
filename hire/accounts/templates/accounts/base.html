@@ -40,6 +40,20 @@
       flex-direction: column;
       margin-bottom: 1rem;
     }
+
+    .unread-badge {
+      border: 1px solid;
+      border-radius: 999px;
+      padding: 0 0.4rem;
+    }
+
+    .visually-hidden {
+      clip: rect(0 0 0 0);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      width: 1px;
+    }
   </style>
 </head>
 <body>
@@ -55,6 +69,7 @@
             <a href="{% url 'accounts.candidates' %}">Candidates</a>
           {% endif %}
           <a href="{% url 'accounts.people' %}">People</a>
+          <a href="{% url 'messaging:inbox' %}">Messages{% if unread_message_count %} <span class="unread-badge">{{ unread_message_count }}<span class="visually-hidden"> unread</span></span>{% endif %}</a>
           <a href="{% url 'accounts.profile' %}">Profile</a>
           <form method="post" action="{% url 'accounts.logout' %}">
             {% csrf_token %}
@@ -69,6 +84,7 @@
   </header>
 
   <main>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

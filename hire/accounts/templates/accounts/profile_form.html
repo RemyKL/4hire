@@ -120,6 +120,12 @@
     </div>
 
     <div class="form-section">
+      <h2>Contact email</h2>
+      <p>{% if user.email %}Recruiters can email you at your saved address through 4hire. They never see the address itself.{% else %}No email saved. Add one so recruiters can reach you outside 4hire.{% endif %}</p>
+      <a href="{% url 'accounts.contact_email' %}">{% if user.email %}Change{% else %}Add{% endif %} contact email</a>
+      <small>Save other profile changes before leaving this page.</small>
+    </div>
+    <div class="form-section">
       <h2>Privacy</h2>
       <div class="field">
         {{ form.visible_to_recruiters.errors }}

@@ -92,6 +92,9 @@
         {% endfor %}
       </dd>
     </dl>
+    {% if user.account_role.role == 'recruiter' %}
+      <p><a href="{% url 'messaging:start' person.pk %}">Message {{ person.username }}</a>{% if person.email %} · <a href="{% url 'messaging:email' person.pk %}">Email {{ person.username }}</a>{% endif %}</p>
+    {% endif %}
   {% endif %}
 
   <p><a href="{% url 'accounts.people' %}">Back to People</a></p>
