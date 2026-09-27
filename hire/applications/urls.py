@@ -6,6 +6,5 @@ urlpatterns = [
     path('pipeline/<int:job_id>/', views.pipeline, name='applications.pipeline'),
     path('job/<int:job_id>/', views.job_applications, name='applications.job_applications'),
     path('move/<int:id>/', views.move, name='applications.move'),
-
-
+    path('job/<int:job_id>/', views.job_applicants, name='applications.job_applicants'),
 ]
