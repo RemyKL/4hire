@@ -32,7 +32,14 @@
             <span>No skills listed</span>
         {% endfor %}
     </p>
-    
+    {% if user.is_authenticated %}
+  <form method="get"
+        action="{% url 'reports.report_job' job.id %}">
+    <button type="submit">Report Job</button>
+  </form>
+{% else %}
+  <a href="{% url 'accounts.login' %}">Log in to report this job</a>
+{% endif %}
     <hr>
   </div>
   {% empty %}
