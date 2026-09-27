@@ -28,9 +28,11 @@ def _read_env_value(name):
 SECRET_KEY = "django-insecure-%1&tqwo*@-x)r-tlzz*eis620i4#326$4=hdli0o37v)5%0jg!"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "remyl.pythonanywhere.com",
+]
 
 
 # Application definition
@@ -128,6 +130,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
 LOGIN_URL = "accounts.login"
 LOGIN_REDIRECT_URL = "home.index"
