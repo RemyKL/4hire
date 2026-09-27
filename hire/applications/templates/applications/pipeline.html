@@ -1,0 +1,45 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Pipeline | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Pipeline: {{ job.title }}</h1>
+  <a href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a> ·
+  <a href="{% url 'applications.job_applications' job.id %}">View Applications</a>
+  <hr>
+
+  <div style="display: flex; gap: 0.5rem; overflow-x: auto;">
+    {% for column in columns %}
+    <div style="flex: 1; min-width: 130px; border: 1px solid; padding: 0.5rem;">
+      <h3>{{ column.stage }} ({{ column.applications|length }})</h3>
+      {% for app in column.applications %}
+      <div style="border: 1px solid; padding: 0.5rem; margin-bottom: 0.5rem;">
+        <strong>{{ app.applicant.username }}</strong>
+        <p>Applied {{ app.applied_at|date:"M d, Y" }}</p>
+        <p><a href="{% url 'applications.job_applications' job.id %}#application-{{ app.id }}">Details</a></p>
+        <div style="display: flex; gap: 0.25rem;">
+          {% if column.prev %}
+          <form method="post" action="{% url 'applications.move' app.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="{{ column.prev }}">
+            <button type="submit" title="Move to {{ column.prev }}">&larr;</button>
+          </form>
+          {% endif %}
+          {% if column.next %}
+          <form method="post" action="{% url 'applications.move' app.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="{{ column.next }}">
+            <button type="submit" title="Move to {{ column.next }}">&rarr;</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <p>—</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

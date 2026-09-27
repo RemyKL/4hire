@@ -1,0 +1,110 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Applications | 4Hire{% endblock %}
+
+{% block content %}
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 0.5rem 1rem;
+  }
+
+  dt {
+    font-weight: bold;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>
+<section>
+  <h1>Applications: {{ job.title }}</h1>
+  <a href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a> ·
+  <a href="{% url 'applications.pipeline' job.id %}">View Pipeline</a>
+  <hr>
+
+  {% for app in applications %}
+  {% with profile=app.applicant.jobseekerprofile %}
+  <div id="application-{{ app.id }}">
+    <h2>{{ app.applicant.username }}</h2>
+
+    <h3>Application</h3>
+    <dl>
+      <dt>Stage</dt>
+      <dd>
+        <form method="post" action="{% url 'applications.move' app.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="applications">
+          <select name="status">
+            {% for stage in stages %}
+            <option value="{{ stage }}" {% if stage == app.status %}selected{% endif %}>{{ stage }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Update</button>
+        </form>
+      </dd>
+
+      <dt>Applied</dt>
+      <dd>{{ app.applied_at|date:"M d, Y" }}</dd>
+
+      <dt>Last updated</dt>
+      <dd>{{ app.updated_at|date:"M d, Y" }}</dd>
+
+      <dt>Note</dt>
+      <dd>{{ app.note|linebreaksbr|default:"No note provided." }}</dd>
+    </dl>
+
+    <h3>Candidate Profile</h3>
+    {% if profile %}
+    <dl>
+      <dt>Headline</dt>
+      <dd>{{ profile.headline|default:"No headline listed." }}</dd>
+
+      <dt>Location</dt>
+      <dd>{{ profile.city|default:"—" }}{% if profile.region %}, {{ profile.region }}{% endif %}{% if profile.country %}, {{ profile.country }}{% endif %}</dd>
+
+      <dt>Skills</dt>
+      <dd>
+        {% for skill in profile.skills.all %}
+          {{ skill.name }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+          No skills listed.
+        {% endfor %}
+      </dd>
+
+      <dt>Education</dt>
+      <dd>{{ profile.education|linebreaksbr }}</dd>
+
+      <dt>Work experience</dt>
+      <dd>{{ profile.work_experience|linebreaksbr }}</dd>
+
+      <dt>Links</dt>
+      <dd>{{ profile.links|linebreaksbr|default:"No links listed." }}</dd>
+
+      <dt>Projects</dt>
+      <dd>
+        {% for project in profile.projects.all %}
+          <strong>{{ project.name }}</strong><br>
+          {{ project.description }}<br>
+          {% if project.link %}
+            <a href="{{ project.link }}" target="_blank">{{ project.link }}</a><br>
+          {% endif %}
+        {% empty %}
+          No projects listed.
+        {% endfor %}
+      </dd>
+    </dl>
+    {% else %}
+    <p>This candidate has not filled out a profile yet.</p>
+    {% endif %}
+
+    <p><a href="{% url 'messaging:start' app.applicant.pk %}">Message {{ app.applicant.username }}</a>{% if app.applicant.email %} · <a href="{% url 'messaging:email' app.applicant.pk %}">Email {{ app.applicant.username }}</a>{% endif %}</p>
+    <hr>
+  </div>
+  {% endwith %}
+  {% empty %}
+  <p>No applications yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}
