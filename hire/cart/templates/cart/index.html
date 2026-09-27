@@ -1,0 +1,22 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Home | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Opportunity Cart</h1>
+  {% for job in jobs %}
+  <div>
+    <h2>{{ job.title }}</h2>
+    <h3>{{ job.company }} </h3>
+    <p>{{ job.description }}</p>
+    <p>{{ job.salary_minimum }} - {{ job.salary_maximum }}</p>
+    <p>{{ job.city }}, {{ job.country }}</p>
+    <form method="post" action="{% url 'cart.remove' id=job.id %}">
+        {% csrf_token %}
+        <button class="btn bg-dark text-white" type="submit">Remove from cart</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

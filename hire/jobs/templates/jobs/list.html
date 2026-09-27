@@ -29,6 +29,11 @@
     </p>
     
     <hr>
+    <form method="post" action="{% url 'cart.add' id=job.id %}">
+        {% csrf_token %}
+        <button class="btn bg-dark text-white" type="submit">Add to cart</button>
+    </form>
+
   </div>
   {% empty %}
     <p>No job listings available.</p>
