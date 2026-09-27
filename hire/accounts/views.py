@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 from jobs.models import Skill
 from hire.location import GeocodingError, geocode_location
 
-from .forms import CandidateSearchForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
+from .forms import CandidateSearchForm, ContactEmailForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
 from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
 
 User = get_user_model()
@@ -134,6 +134,17 @@ def profile(request):
         form = form_class(instance=existing_profile)
 
     return render(request, template_name, {"form": form, "projects": projects, "selected_skills": selected_skills})
+
+
+@login_required
+def contact_email(request):
+    form = ContactEmailForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("accounts.profile")
+    return render(request, "accounts/contact_email.html", {
+        "form": form, "recruiter_view": is_recruiter(request.user),
+    })
 
 
 @login_required

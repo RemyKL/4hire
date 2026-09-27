@@ -10,6 +10,7 @@ urlpatterns = [
     path("login/", views.login, name="accounts.login"),
     path("logout/", views.logout, name="accounts.logout"),
     path("profile/", views.profile, name="accounts.profile"),
+    path("profile/email/", views.contact_email, name="accounts.contact_email"),
     path("people/", views.people, name="accounts.people"),
     path(
         "people/<int:user_id>/",

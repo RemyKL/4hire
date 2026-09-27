@@ -1,0 +1,18 @@
+{% extends "accounts/base.html" %}
+{% block title %}Conversation with {{ other.username }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Conversation with <a href="{% url 'accounts.public_profile' other.pk %}">{{ other.username }}</a></h1>
+  <ol class="message-list">
+    {% for message in thread_messages %}
+      <li class="message{% if message.sender_id == user.pk %} message-mine{% endif %}">
+        <p class="hint"><strong>{% if message.sender_id == user.pk %}You{% else %}{{ message.sender.username }}{% endif %}</strong>
+          · {{ message.created_at|date:"M j, Y, g:i a" }}</p>
+        <p>{{ message.body|linebreaksbr }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+  {% include "messaging/message_form.html" %}
+  <p><a href="{% url 'messaging:inbox' %}">Back to messages</a></p>
+</section>
+{% endblock %}

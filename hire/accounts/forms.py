@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
 from jobs.models import Skill
 
@@ -15,12 +16,21 @@ class SignUpForm(UserCreationForm):
 
     class Meta:
         model = UserCreationForm.Meta.model
-        fields = ("username", "password1", "password2")
+        fields = ("username", "email", "password1", "password2")
+        labels = {"email": "Email (optional)"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.help_text = ""
+
+
+class ContactEmailForm(forms.ModelForm):
+    """Private email address; recruiters can email it through 4hire but never see it."""
+    class Meta:
+        model = User
+        fields = ("email",)
+        labels = {"email": "Email address"}
 
 
 class JobSeekerProfileForm(forms.ModelForm):

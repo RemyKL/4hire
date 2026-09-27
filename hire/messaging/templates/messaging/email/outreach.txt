@@ -1,0 +1,9 @@
+{% autoescape off %}{{ outreach.body }}
+
+--
+Sent by {{ recruiter.username }}{% if recruiter_profile %}, {{ recruiter_profile.job_title }} at {{ recruiter_profile.company }}{% endif %}, through 4hire.
+Reply to this email to respond to {{ recruiter.username }} directly. Your reply will share your email address with them.
+
+4hire has not shared your email address with this recruiter. To stop recruiters from contacting you, remove your contact email or hide your profile in your 4hire profile settings.
+Private 4hire messages: {{ inbox_url }}
+{% endautoescape %}

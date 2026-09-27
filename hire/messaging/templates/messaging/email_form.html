@@ -1,0 +1,32 @@
+{% extends "accounts/base.html" %}
+{% block title %}Email {{ candidate.username }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Email {{ candidate.username }}</h1>
+  {% if not candidate.email %}
+    <p class="empty">{{ candidate.username }} has not added a contact email.
+      <a href="{% url 'messaging:start' candidate.id %}">Send a private 4hire message instead</a>.</p>
+  {% elif not user.email %}
+    <p class="empty">Add your contact email so {{ candidate.username }} can reply to you.
+      <a href="{% url 'accounts.contact_email' %}">Add contact email</a>.</p>
+  {% else %}
+    <p>4hire sends this to {{ candidate.username }}'s personal email. You will not see their address.
+      The email tells them they can reply to <strong>{{ user.email }}</strong>.</p>
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+        {{ form.subject }}
+        {{ form.subject.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+        {{ form.body }}
+        {{ form.body.errors }}
+      </div>
+      <button type="submit">Send email</button>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'accounts.public_profile' candidate.id %}">Back to profile</a></p>
+</section>
+{% endblock %}
