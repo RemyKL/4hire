@@ -1,7 +1,7 @@
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from jobs.models import Job
+from jobs.permissions import recruiter_required
 from .models import Application
 
 # Create your views here.
@@ -26,3 +26,12 @@ def apply(request, id):
             request.session['cart'] = cart
             request.session.modified = True
     return redirect("applications.index")
+
+@recruiter_required
+def job_applicants(request, job_id):
+    job = get_object_or_404(Job, id=job_id, posted_by=request.user)
+    applications = job.applications.select_related('applicant__jobseekerprofile').prefetch_related(
+        'applicant__jobseekerprofile__skills',
+        'applicant__jobseekerprofile__projects',
+    )
+    return render(request, 'applications/job_applicants.html', {'job': job, 'applications': applications})
