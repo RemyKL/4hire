@@ -37,7 +37,7 @@ class ReportTests(TestCase):
 
     def test_job_report_uses_authenticated_submitter_and_url_target(self):
         url = reverse("reports.report_job", args=[self.job.pk])
-        self.assertContains(self.client.get(url), "Developer at Example")
+        self.assertContains(self.client.get(url), "Reporting: <strong>Developer</strong>")
         response = self.client.post(url, {
             **self.data, "submitted_by": self.person.pk,
             "reported_user": self.person.pk, "status": "resolved",
@@ -55,8 +55,34 @@ class ReportTests(TestCase):
             {"reason": "", "description": ""},
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context["form"].errors)
+        self.assertContains(response, "Please fill in both fields.")
         self.assertFalse(Report.objects.exists())
+
+    def test_manual_validation_rejects_blank_and_overlong_input(self):
+        for name, target in (("reports.report_job", self.job),
+                             ("reports.report_user", self.person)):
+            url = reverse(name, args=[target.pk])
+            for data, message in (
+                ({"reason": "   ", "description": "Details"},
+                 "Please fill in both fields."),
+                ({"reason": "Spam", "description": "   "},
+                 "Please fill in both fields."),
+                ({"reason": "x" * 201, "description": "Details"},
+                 "Keep the reason under 201 characters."),
+            ):
+                with self.subTest(route=name, data=data):
+                    response = self.client.post(url, data)
+                    self.assertContains(response, message)
+                    self.assertContains(response, data["description"].strip())
+                    self.assertFalse(Report.objects.exists())
+            response = self.client.post(url, {
+                "reason": "x" * 200, "description": "  Details  ",
+            })
+            self.assertRedirects(response, reverse("reports.success"))
+            report = Report.objects.get()
+            self.assertEqual(report.description, "Details")
+            self.assertEqual(len(report.reason), 200)
+            report.delete()
 
     def test_user_report_and_self_report_restriction(self):
         response = self.client.post(
@@ -67,7 +93,7 @@ class ReportTests(TestCase):
         response = self.client.post(
             reverse("reports.report_user", args=[self.viewer.pk]), self.data,
         )
-        self.assertEqual(response.status_code, 403)
+        self.assertRedirects(response, reverse("accounts.profile"))
         self.assertEqual(Report.objects.count(), 1)
 
     def test_recruiter_cannot_report_hidden_candidate(self):
