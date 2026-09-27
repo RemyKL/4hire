@@ -1,0 +1,24 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Home | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Applications</h1>
+  <table>
+        <tr><th>Job</th><th>Applied</th><th>Status</th><th>Note</th></tr>
+        {% for app in applications %}
+        <tr>
+        <td>{{ app.job.title }}</td>
+        <td>{{ app.applied_at|date:"M d, Y" }}</td>
+        <td>
+            <span class="status-badge status-{{ app.status }}">
+            {{ app.get_status_display }}
+            </span>
+        </td>
+        <td>{{ app.note|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

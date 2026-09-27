@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "home",
     "accounts",
     "jobs",
+    "cart",
+    "applications",
     "messaging",
     "reports",
 ]

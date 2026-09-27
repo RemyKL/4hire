@@ -4,6 +4,7 @@ from django.conf import settings
 
 # Create your models here.
 class Job(models.Model):
+    id = models.AutoField(primary_key=True)
     title = models.CharField(max_length=255)
     company = models.CharField(max_length=255)
     description = models.TextField()
