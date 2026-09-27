@@ -3,21 +3,17 @@
 {% block content %}
 <section>
   <h1>Email {{ candidate.username }}</h1>
-  {% if not candidate_has_email %}
+  {% if not candidate.email %}
     <p class="empty">{{ candidate.username }} has not added a contact email.
-      <a href="{% url 'messaging:start' candidate.pk %}">Send a private 4hire message instead</a>.</p>
-  {% elif not recruiter_has_email %}
+      <a href="{% url 'messaging:start' candidate.id %}">Send a private 4hire message instead</a>.</p>
+  {% elif not user.email %}
     <p class="empty">Add your contact email so {{ candidate.username }} can reply to you.
       <a href="{% url 'accounts.contact_email' %}">Add contact email</a>.</p>
-  {% elif limit_reached %}
-    <p class="empty">You have reached the limit of {{ daily_limit }} emails in 24 hours. Try again later, or
-      <a href="{% url 'messaging:start' candidate.pk %}">send a private 4hire message</a>.</p>
   {% else %}
     <p>4hire sends this to {{ candidate.username }}'s personal email. You will not see their address.
-      Their replies go to <strong>{{ user.email }}</strong>.</p>
+      The email tells them they can reply to <strong>{{ user.email }}</strong>.</p>
     <form method="post" class="account-form">
       {% csrf_token %}
-      {% if form.non_field_errors %}<p role="alert">{{ form.non_field_errors|join:" " }}</p>{% endif %}
       <div class="field">
         <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
         {{ form.subject }}
@@ -31,6 +27,6 @@
       <button type="submit">Send email</button>
     </form>
   {% endif %}
-  <p><a href="{% url 'accounts.public_profile' candidate.pk %}">Back to profile</a></p>
+  <p><a href="{% url 'accounts.public_profile' candidate.id %}">Back to profile</a></p>
 </section>
 {% endblock %}

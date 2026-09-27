@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
 from jobs.models import Skill
 
@@ -27,7 +28,7 @@ class SignUpForm(UserCreationForm):
 class ContactEmailForm(forms.ModelForm):
     """Private email address; recruiters can email it through 4hire but never see it."""
     class Meta:
-        model = UserCreationForm.Meta.model
+        model = User
         fields = ("email",)
         labels = {"email": "Email address"}
 

@@ -6,12 +6,12 @@
   <p>Private conversations between recruiters and candidates. Email addresses are never shared.</p>
   {% if conversations %}
     <ul class="people-list">
-      {% for conversation, other in conversations %}
+      {% for item in conversations %}
         <li class="job">
-          <h2><a href="{% url 'messaging:thread' conversation.pk %}">{{ other.username }}</a>
-            {% if conversation.unread %}<span class="unread-badge">{{ conversation.unread }} unread</span>{% endif %}</h2>
-          <p>{{ conversation.last_body|truncatechars:140 }}</p>
-          <p class="hint">{{ conversation.last_at|date:"M j, Y, g:i a" }}</p>
+          <h2><a href="{% url 'messaging:thread' item.conversation.id %}">{{ item.other.username }}</a>
+            {% if item.unread %}({{ item.unread }} unread){% endif %}</h2>
+          <p>{{ item.last_message.body|truncatechars:140 }}</p>
+          <p class="hint">{{ item.last_message.created_at|date:"M j, Y, g:i a" }}</p>
         </li>
       {% endfor %}
     </ul>
