@@ -31,7 +31,7 @@ SECRET_KEY = "django-insecure-%1&tqwo*@-x)r-tlzz*eis620i4#326$4=hdli0o37v)5%0jg!
 DEBUG = False
 
 ALLOWED_HOSTS = [
-    "remyl.pythonanywhere.com",
+    "*",
 ]
 
 
