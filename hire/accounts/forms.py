@@ -13,16 +13,28 @@ class SignUpForm(UserCreationForm):
         choices=UserRole.Role.choices,
         widget=forms.RadioSelect,
     )
-
+    headline = forms.CharField(
+        max_length=200, required=False,
+        label="Headline (job seekers)"
+    )
+    education = forms.CharField(
+        widget=forms.Textarea(attrs={"rows": 3}), required=False,
+        label="Education (job seekers)"
+        )
+    work_experience = forms.CharField(
+        widget=forms.Textarea(attrs={"rows": 4}), required=False,
+        label="Work experience (job seekers)"
+        )
     class Meta:
         model = UserCreationForm.Meta.model
         fields = ("username", "email", "password1", "password2")
-        labels = {"email": "Email (optional)"}
+        labels = {"email": "Email"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.help_text = ""
+        self.fields["email"].required = True
 
 
 class ContactEmailForm(forms.ModelForm):
@@ -75,7 +87,10 @@ class JobSeekerProfileForm(forms.ModelForm):
                 "zip_code",
                 "Enter a ZIP code before setting a commute radius.",
             )
-
+        if cleaned_data.get("role") == UserRole.Role.JOB_SEEKER:
+            for name in ["headline", "education", "work_experience"]:
+                if not cleaned_data.get(name, "").strip():
+                    self.add_error(name, "Job seekers must fill this in.")
         return cleaned_data
 
 
