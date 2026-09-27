@@ -28,6 +28,13 @@ def signup(request):
             user = form.save()
             role = form.cleaned_data["role"]
             UserRole.objects.create(user=user, role=role)
+            if role == UserRole.Role.JOB_SEEKER:
+                JobSeekerProfile.objects.create(
+                    user=user,
+                    headline=form.cleaned_data["headline"],
+                    education=form.cleaned_data["education"],
+                    work_experience=form.cleaned_data["work_experience"],
+                    )
             auth_login(request, user)
             return redirect("accounts.profile")
     elif request.method == "GET":

@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.db.models import Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse
 
 from accounts.models import JobSeekerProfile, RecruiterProfile
 from accounts.views import is_recruiter
@@ -90,13 +92,23 @@ def email_candidate(request, user_id):
             outreach = form.save(commit=False)
             outreach.recruiter = recruiter
             outreach.candidate = candidate
-            sender = recruiter.username
-            recruiter_profile = RecruiterProfile.objects.filter(user=recruiter).first()
-            if recruiter_profile:
-                sender += ', ' + recruiter_profile.job_title + ' at ' + recruiter_profile.company
-            body = (outreach.body + '\n\n--\nSent by ' + sender + ' through 4hire.\n'
-                    'To respond, email ' + recruiter.email + ' or reply in your 4hire messages.')
-            send_mail(outreach.subject, body, None, [candidate.email])
+            body = render_to_string('messaging/email/outreach.txt', {
+                'outreach': outreach,
+                'recruiter': recruiter,
+                'recruiter_profile': RecruiterProfile.objects.filter(user=recruiter).first(),
+                'inbox_url': request.build_absolute_uri(reverse('messaging:inbox')),
+            })
+            # reply_to sends the candidate's reply straight to the recruiter.
+            email = EmailMessage(outreach.subject, body, None, [candidate.email],
+                                 reply_to=[recruiter.email])
+            try:
+                email.send()
+            except Exception:
+                messages.error(request, 'The email could not be sent. Please try again later.')
+                return render(request, 'messaging/email_form.html', {
+                    'form': form,
+                    'candidate': candidate,
+                })
             outreach.save()
             messages.success(request, 'Email sent to ' + candidate.username + '.')
             return redirect('accounts.public_profile', candidate.id)

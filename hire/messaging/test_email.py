@@ -39,7 +39,7 @@ class EmailOutreachTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         sent = mail.outbox[0]
         self.assertEqual(sent.to, ['candidate@personal.example'])
-        self.assertIn('recruiter@company.example', sent.body)
+        self.assertEqual(sent.reply_to, ['recruiter@company.example'])
         self.assertEqual(sent.subject, 'Backend role at Acme')
         self.assertIn('Would you like to chat?', sent.body)
         self.assertIn('Talent Lead at Acme', sent.body)

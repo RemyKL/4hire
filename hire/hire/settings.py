@@ -143,5 +143,10 @@ GEOAPIFY_KEY = _read_env_value("GEOAPIFY_KEY")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Emails print to the runserver console instead of being delivered.
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "4hire <no-reply@4hire.local>"
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = _read_env_value("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = _read_env_value("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = f"4hire <{EMAIL_HOST_USER}>"
