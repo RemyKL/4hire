@@ -20,6 +20,12 @@
 </style>
 <section>
   <h1>{{ person.username }}</h1>
+  
+  {% if user.is_authenticated and user.id != person.id %}
+  <form method="get" action="{% url 'reports.report_user' person.id %}">
+    <button type="submit">Report User</button>
+  </form>
+{% endif %}
 
   {% if is_recruiter_profile %}
     <dl>
