@@ -1,7 +1,8 @@
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import render
 
-from accounts.models import UserRole
+from accounts.models import JobSeekerProfile, UserRole
+from hire.location import GeocodingError, geocode_location, job_is_within_radius
 
 from .forms import JobSearchForm, JobForm, SkillCreationForm
 
@@ -63,6 +64,29 @@ def jobs_list(request):
     else:
         jobs = Job.objects.none()
 
+    jobs = jobs.distinct()
+    commute_filter_active = False
+    commute_filter_message = ""
+    commute_radius = None
+    if request.user.is_authenticated and not is_recruiter(request.user):
+        profile = JobSeekerProfile.objects.filter(user=request.user).first()
+        if profile and profile.commute_radius_miles is not None:
+            commute_radius = profile.commute_radius_miles
+            if (
+                not profile.zip_code
+                or profile.latitude is None
+                or profile.longitude is None
+            ):
+                commute_filter_message = (
+                    "Add a valid profile ZIP code to filter jobs by commute distance."
+                )
+            else:
+                commute_filter_active = True
+                jobs = [
+                    job
+                    for job in jobs
+                    if job_is_within_radius(job, profile)
+                ]
 
     selected_skills = form.cleaned_data.get(
         "skills",
@@ -70,9 +94,12 @@ def jobs_list(request):
     )
 
     return render(request, "jobs/list.html", {
-        "jobs": jobs.distinct(),
+        "jobs": jobs,
         "form": form,
         "selected_skills": selected_skills,
+        "commute_filter_active": commute_filter_active,
+        "commute_filter_message": commute_filter_message,
+        "commute_radius": commute_radius,
     })
 
 def skill_search(request):
@@ -105,10 +132,48 @@ def edit_job(request, job_id):
     if request.method == "POST":
         form = JobForm(request.POST, instance=job)
         selected_skills = Skill.objects.filter(id__in=request.POST.getlist("skills"))
+        previous_location = (
+            job.city,
+            job.zip_code,
+            job.region,
+            job.country,
+            job.remote,
+        )
 
         if form.is_valid():
-            form.save()
-            return redirect("jobs.my_jobs")
+            saved_job = form.save(commit=False)
+            current_location = (
+                saved_job.city,
+                saved_job.zip_code,
+                saved_job.region,
+                saved_job.country,
+                saved_job.remote,
+            )
+
+            if saved_job.remote:
+                saved_job.latitude = None
+                saved_job.longitude = None
+            elif (
+                current_location != previous_location
+                or saved_job.latitude is None
+                or saved_job.longitude is None
+            ):
+                try:
+                    coordinates = geocode_location(
+                        saved_job.city,
+                        saved_job.region,
+                        saved_job.country,
+                        saved_job.zip_code,
+                    )
+                except GeocodingError as error:
+                    form.add_error("city", str(error))
+                else:
+                    saved_job.latitude, saved_job.longitude = coordinates
+
+            if not form.errors:
+                saved_job.save()
+                form.save_m2m()
+                return redirect("jobs.my_jobs")
     else:
         selected_skills = job.skills.all()
         form = JobForm(instance=job)
@@ -131,10 +196,27 @@ def post_job(request):
 
         if form.is_valid():
             job = form.save(commit=False)
-            job.posted_by = request.user
-            job.save()
-            form.save_m2m()
-            return redirect("jobs.my_jobs")
+            if job.remote:
+                job.latitude = None
+                job.longitude = None
+            else:
+                try:
+                    coordinates = geocode_location(
+                        job.city,
+                        job.region,
+                        job.country,
+                        job.zip_code,
+                    )
+                except GeocodingError as error:
+                    form.add_error("city", str(error))
+                else:
+                    job.latitude, job.longitude = coordinates
+
+            if not form.errors:
+                job.posted_by = request.user
+                job.save()
+                form.save_m2m()
+                return redirect("jobs.my_jobs")
     else:
         form = JobForm()
         selected_skills = Skill.objects.none()

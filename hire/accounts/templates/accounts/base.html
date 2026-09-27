@@ -58,6 +58,7 @@
             <a href="{% url 'applications.index' %}">Applications</a>
           {% endif %}
           <a href="{% url 'accounts.people' %}">People</a>
+          <a href="{% url 'messaging:inbox' %}">Messages</a>
           <a href="{% url 'accounts.profile' %}">Profile</a>
           <form method="post" action="{% url 'accounts.logout' %}">
             {% csrf_token %}
@@ -72,6 +73,7 @@
   </header>
 
   <main>
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

@@ -50,6 +50,12 @@
     </div>
 
     <div class="field">
+        {{ form.zip_code.errors }}
+        {{ form.zip_code.label_tag }}
+        {{ form.zip_code }}
+    </div>
+
+    <div class="field">
         {{ form.region.errors }}
         {{ form.region.label_tag }}
         {{ form.region }}
@@ -59,6 +65,13 @@
         {{ form.country.errors }}
         {{ form.country.label_tag }}
         {{ form.country }}
+    </div>
+
+    <div class="field">
+        {{ form.commute_radius_miles.errors }}
+        {{ form.commute_radius_miles.label_tag }}
+        {{ form.commute_radius_miles }}
+        <small>{{ form.commute_radius_miles.help_text }}</small>
     </div>
   </div>
 
@@ -106,6 +119,12 @@
       <a href="{% url 'accounts.add_project' %}">Add project</a>
     </div>
 
+    <div class="form-section">
+      <h2>Contact email</h2>
+      <p>{% if user.email %}Recruiters can email you at your saved address through 4hire. They never see the address itself.{% else %}No email saved. Add one so recruiters can reach you outside 4hire.{% endif %}</p>
+      <a href="{% url 'accounts.contact_email' %}">{% if user.email %}Change{% else %}Add{% endif %} contact email</a>
+      <small>Save other profile changes before leaving this page.</small>
+    </div>
     <div class="form-section">
       <h2>Privacy</h2>
       <div class="field">

@@ -25,6 +25,10 @@
         {% else %}
         <p>No profile listed.</p>
         {% endif %}
+        <p>
+          <a href="{% url 'messaging:start' candidate.id %}">Message {{ candidate.username }}</a>
+          {% if candidate.email %} · <a href="{% url 'messaging:email' candidate.id %}">Email {{ candidate.username }}</a>{% endif %}
+        </p>
         <hr>
       </div>
       

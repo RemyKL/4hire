@@ -1,0 +1,24 @@
+{% extends "accounts/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section>
+  <h1>Messages</h1>
+  <p>Private conversations between recruiters and candidates. Email addresses are never shared.</p>
+  {% if conversations %}
+    <ul class="people-list">
+      {% for item in conversations %}
+        <li class="job">
+          <h2><a href="{% url 'messaging:thread' item.conversation.id %}">{{ item.other.username }}</a>
+            {% if item.unread %}({{ item.unread }} unread){% endif %}</h2>
+          <p>{{ item.last_message.body|truncatechars:140 }}</p>
+          <p class="hint">{{ item.last_message.created_at|date:"M j, Y, g:i a" }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% elif user.account_role.role == 'recruiter' %}
+    <p class="empty">No conversations yet. <a href="{% url 'accounts.candidates' %}">Find candidates</a> to send a message.</p>
+  {% else %}
+    <p class="empty">No messages yet. Recruiters who find your profile can contact you here.</p>
+  {% endif %}
+</section>
+{% endblock %}

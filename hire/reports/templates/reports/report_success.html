@@ -1,0 +1,9 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Report Submitted | 4Hire{% endblock %}
+
+{% block content %}
+  <h1>Report submitted</h1>
+  <p>An administrator will review your report.</p>
+  <a href="{% url 'jobs.list' %}">Back to Jobs</a>
+{% endblock %}

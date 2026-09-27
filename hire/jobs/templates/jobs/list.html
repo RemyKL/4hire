@@ -6,6 +6,11 @@
 {% block content %}
     <div>
   <h1>Job Listings</h1>
+  {% if commute_filter_active %}
+    <p>Showing all jobs within {{ commute_radius }} miles of your profile location.</p>
+  {% elif commute_filter_message %}
+    <p>{{ commute_filter_message }}</p>
+  {% endif %}
   </div>
   <hr>
   <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 2rem;">
@@ -27,7 +32,14 @@
             <span>No skills listed</span>
         {% endfor %}
     </p>
-    
+    {% if user.is_authenticated %}
+  <form method="get"
+        action="{% url 'reports.report_job' job.id %}">
+    <button type="submit">Report Job</button>
+  </form>
+{% else %}
+  <a href="{% url 'accounts.login' %}">Log in to report this job</a>
+{% endif %}
     <hr>
     {% if user.is_authenticated and user.account_role.role != "recruiter" %}
         <form method="post" action="{% url 'cart.add' id=job.id %}">
@@ -92,5 +104,6 @@
 </form>
 </div>
 </div>
+<p>Location data powered by <a href="https://www.geoapify.com/">Geoapify</a>.</p>
 <script src="{% static 'jobs/skill-picker.js' %}" defer></script>
 {% endblock %}

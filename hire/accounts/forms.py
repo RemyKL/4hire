@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
 from jobs.models import Skill
 
@@ -15,12 +16,21 @@ class SignUpForm(UserCreationForm):
 
     class Meta:
         model = UserCreationForm.Meta.model
-        fields = ("username", "password1", "password2")
+        fields = ("username", "email", "password1", "password2")
+        labels = {"email": "Email (optional)"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.help_text = ""
+
+
+class ContactEmailForm(forms.ModelForm):
+    """Private email address; recruiters can email it through 4hire but never see it."""
+    class Meta:
+        model = User
+        fields = ("email",)
+        labels = {"email": "Email address"}
 
 
 class JobSeekerProfileForm(forms.ModelForm):
@@ -34,8 +44,10 @@ class JobSeekerProfileForm(forms.ModelForm):
             "links",
             "visible_to_recruiters",
             "city",
+            "zip_code",
             "region",
             "country",
+            "commute_radius_miles",
         ]
 
         
@@ -49,6 +61,22 @@ class JobSeekerProfileForm(forms.ModelForm):
             "skills": "List your skills.",
             "links": "Add additional links (LinkedIn, GitHub, etc.).",
         }
+        labels = {
+            "zip_code": "ZIP code",
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        radius = cleaned_data.get("commute_radius_miles")
+        zip_code = cleaned_data.get("zip_code")
+
+        if radius is not None and not zip_code:
+            self.add_error(
+                "zip_code",
+                "Enter a ZIP code before setting a commute radius.",
+            )
+
+        return cleaned_data
 
 
 class RecruiterProfileForm(forms.ModelForm):
