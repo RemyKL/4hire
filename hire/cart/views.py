@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404, redirect
 from jobs.models import Job
+from applications.models import Application
 
 # Create your views here.
 def index(request):
@@ -14,7 +15,13 @@ def index(request):
     # cartData = {}
     # cartData['jobsInCart'] = jobsInCart
 
-    return render(request, 'cart/index.html', {'jobs': jobsInCart});
+    applied_job_ids = []
+    if request.user.is_authenticated:
+        applied_job_ids = Application.objects.filter(
+            applicant=request.user
+        ).values_list('job_id', flat=True)
+
+    return render(request, 'cart/index.html', {'jobs': jobsInCart, 'applied_jobs': applied_job_ids});
 
 def add(request, id):
     get_object_or_404(Job, id=id)

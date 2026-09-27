@@ -16,6 +16,15 @@
         {% csrf_token %}
         <button class="btn bg-dark text-white" type="submit">Remove from cart</button>
     </form>
+    {% if job.id in applied_jobs %}
+        <span>Already applied!</span>
+    {% else %}
+        <form method="post" action="{% url 'applications.apply' job.id %}">
+        {% csrf_token %}
+        <input type="text" name="note" placeholder="Optional note">
+        <button type="submit">Apply</button>
+        </form>
+    {% endif %}
   </div>
   {% endfor %}
 </section>
