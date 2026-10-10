@@ -93,6 +93,18 @@ def jobs_list(request):
         Skill.objects.none(),
     )
 
+    map_jobs = [
+    {
+        "id": job.id,
+        "title": job.title,
+        "company": job.company,
+        "latitude": job.latitude,
+        "longitude": job.longitude,
+    }
+    for job in jobs
+    if job.latitude is not None and job.longitude is not None
+]
+
     return render(request, "jobs/list.html", {
         "jobs": jobs,
         "form": form,
@@ -100,6 +112,8 @@ def jobs_list(request):
         "commute_filter_active": commute_filter_active,
         "commute_filter_message": commute_filter_message,
         "commute_radius": commute_radius,
+        "map_jobs": map_jobs,
+        "use_map": request.GET.get("view") == "map",
     })
 
 def skill_search(request):

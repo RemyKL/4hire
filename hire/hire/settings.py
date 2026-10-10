@@ -150,3 +150,5 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = _read_env_value("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = _read_env_value("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = f"4hire <{EMAIL_HOST_USER}>"
+
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

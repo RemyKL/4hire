@@ -1,0 +1,39 @@
+
+<div style="display: flex; flex-direction: column; gap: 1rem;"> 
+  {% for job in jobs %}
+  <div>
+    <h2>{{ job.title }}</h2>
+    <p>{{ job.company }}</p>
+    <p>{{ job.description }}</p>
+    <p>Location: {{ job.city }}, {{ job.region }}, {{ job.country }}</p>
+    <p>Salary: ${{ job.salary_minimum }} - ${{ job.salary_maximum }}</p>
+    <p>{{ job.remote|yesno:"Remote,On-site" }}</p>
+    <p>{{ job.visa_sponsorship|yesno:"Visa Sponsorship Available,No Visa Sponsorship" }}</p>
+    <p>Skills:
+        {% for skill in job.skills.all %}
+            <span>{{ skill.name }}</span>{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            <span>No skills listed</span>
+        {% endfor %}
+    </p>
+    {% if user.is_authenticated %}
+  <form method="get"
+        action="{% url 'reports.report_job' job.id %}">
+    <button type="submit">Report Job</button>
+  </form>
+{% else %}
+  <a href="{% url 'accounts.login' %}">Log in to report this job</a>
+{% endif %}
+    <hr>
+    {% if user.is_authenticated and user.account_role.role != "recruiter" %}
+        <form method="post" action="{% url 'cart.add' id=job.id %}">
+            {% csrf_token %}
+            <button class="btn bg-dark text-white" type="submit">Add to cart</button>
+        </form>
+    {% endif %}
+
+  </div>
+  {% empty %}
+    <p>No job listings available.</p>
+    {% endfor %}
+    </div>
