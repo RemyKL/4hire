@@ -1,0 +1,61 @@
+ {{ map_jobs|json_script:"map-jobs-data" }}
+ 
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-alpha.1/dist/leaflet.css"
+     integrity="sha256-P+hWJNlpL+GBSRYC7cdsDbQH91URmpDeOzLp7DbFRtE="
+     crossorigin=""/>
+
+<div id="map" style="height: 500px;"></div>
+
+ <script type="importmap">
+ {
+     "imports": {
+         "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-alpha.1/dist/leaflet.js"
+     },
+     "integrity": {
+         "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-alpha.1/dist/leaflet.js": "sha256-gj5JhNAaMi6LCs+jVFOk8sXDe1sWSS2Zlc87m+trLiQ="
+     }
+ }
+ </script>
+
+ <script type="module">
+    
+    import {LeafletMap, TileLayer, Marker, Circle, Polygon, Popup} from 'leaflet';
+    const map = new LeafletMap('map').setView([51.505, -0.09], 13);
+
+    new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+const jobs = JSON.parse(
+  document.getElementById("map-jobs-data").textContent
+);
+
+for (const job of jobs) {
+  const content = document.createElement("div");
+
+  const title = document.createElement("strong");
+  title.textContent = job.title;
+
+  const company = document.createElement("p");
+  company.textContent = job.company;
+
+  content.append(title, company);
+
+  new Marker([job.latitude, job.longitude])
+    .addTo(map)
+    .bindPopup(content);
+}
+
+if (jobs.length > 0) {
+  const bounds = jobs.map(job => [
+    job.latitude,
+    job.longitude
+  ]);
+
+  map.fitBounds(bounds, {
+    padding: [30, 30],
+    maxZoom: 13
+  });
+}
+</script>
