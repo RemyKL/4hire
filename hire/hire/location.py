@@ -11,28 +11,30 @@ class GeocodingError(Exception):
     pass
 
 
-def geocode_location(city, region, country, zip_code=None):
+def geocode_location(city, region, country, zip_code=None, address=None):
+    """Convert a location into latitude and longitude coordinates using the Geoapify API."""
+
     if not zip_code or not zip_code.strip():
         raise GeocodingError("A ZIP code is required for location lookup.")
 
     location_parts = [
         part.strip()
-        for part in (zip_code, city, region, country)
+        for part in (address, zip_code, city, region, country)
         if part and part.strip()
     ]
 
     if not settings.GEOAPIFY_KEY:
         raise GeocodingError("Location lookup is unavailable right now.")
 
-    query = urlencode(
-        {
-            "text": ", ".join(location_parts),
-            "type": "postcode",
-            "limit": 1,
-            "format": "json",
-            "apiKey": settings.GEOAPIFY_KEY,
-        }
-    )
+    parameters = {
+        "text": ", ".join(location_parts),
+        "limit": 1,
+        "format": "json",
+        "apiKey": settings.GEOAPIFY_KEY,
+    }
+    if not address:
+        parameters["type"] = "postcode"
+    query = urlencode(parameters)
     url = f"https://api.geoapify.com/v1/geocode/search?{query}"
 
     try:
@@ -45,6 +47,9 @@ def geocode_location(city, region, country, zip_code=None):
     if not results or results[0].get("lat") is None or results[0].get("lon") is None:
         raise GeocodingError("The location could not be found.")
 
+    if address and results[0].get("result_type") not in ("building", "amenity"):
+        raise GeocodingError("The office address could not be located. Check the full address.")
+
     try:
         return float(results[0]["lat"]), float(results[0]["lon"])
     except (TypeError, ValueError) as error:
@@ -52,6 +57,8 @@ def geocode_location(city, region, country, zip_code=None):
 
 
 def distance_in_miles(latitude_one, longitude_one, latitude_two, longitude_two):
+    """Calculate the distance between two points on the Earth using the Haversine formula."""
+
     earth_radius_miles = 3958.8
     latitude_one, longitude_one, latitude_two, longitude_two = map(
         math.radians,

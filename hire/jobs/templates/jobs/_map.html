@@ -40,7 +40,10 @@ for (const job of jobs) {
   const company = document.createElement("p");
   company.textContent = job.company;
 
-  content.append(title, company);
+  const address = document.createElement("p");
+  address.textContent = job.address;
+
+  content.append(title, company, address);
 
   new Marker([job.latitude, job.longitude])
     .addTo(map)

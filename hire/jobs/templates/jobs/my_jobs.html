@@ -15,7 +15,7 @@
     <h2>{{ job.title }}</h2>
     <p>{{ job.company }}</p>
     <p>{{ job.description }}</p>
-    <p>Location: {{ job.city }}, {{ job.region }}, {{ job.country }}</p>
+    <p>Location: {% if job.remote %}Remote{% else %}{% if job.address %}{{ job.address }}, {% endif %}{{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}{% endif %}</p>
     <p>Salary: ${{ job.salary_minimum }} - ${{ job.salary_maximum }}</p>
     <p>{{ job.remote|yesno:"Remote,On-site" }}</p>
     <p>{{ job.visa_sponsorship|yesno:"Visa Sponsorship Available,No Visa Sponsorship" }}</p>

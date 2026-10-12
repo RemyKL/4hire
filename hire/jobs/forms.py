@@ -58,6 +58,7 @@ class JobForm(forms.ModelForm):
             "company",
             "description",
             "skills",
+            "address",
             "city",
             "zip_code",
             "region",
@@ -90,11 +91,10 @@ class JobForm(forms.ModelForm):
                 "Maximum salary must be at least the minimum.",
             )
 
-        if cleaned_data.get("remote") is False and not cleaned_data.get("zip_code"):
-            self.add_error(
-                "zip_code",
-                "Enter a ZIP code for on-site jobs.",
-            )
+        if cleaned_data.get("remote") is False:
+            for name in ("address", "city", "zip_code", "region", "country"):
+                if not cleaned_data.get(name) and name not in self.errors:
+                    self.add_error(name, "This field is required for on-site jobs.")
 
         return cleaned_data
 
