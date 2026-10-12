@@ -5,6 +5,7 @@
 
 {% block content %}
     <h1>Edit {{ job.title }}</h1>
+    <p>Location fields are required for on-site jobs and optional for remote jobs.</p>
 
     <form method="post">
         {% csrf_token %}
@@ -47,4 +48,5 @@
     </form>
 
     <script src="{% static 'jobs/skill-adder.js' %}" defer></script>
+    <script src="{% static 'jobs/job-location.js' %}" defer></script>
 {% endblock %}

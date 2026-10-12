@@ -94,16 +94,20 @@ def jobs_list(request):
     )
 
     map_jobs = [
-    {
-        "id": job.id,
-        "title": job.title,
-        "company": job.company,
-        "latitude": job.latitude,
-        "longitude": job.longitude,
-    }
-    for job in jobs
-    if job.latitude is not None and job.longitude is not None
-]
+        {
+            "id": job.id,
+            "title": job.title,
+            "company": job.company,
+            "address": ", ".join(
+                part for part in (job.address, job.city, job.zip_code, job.region, job.country)
+                if part
+            ),
+            "latitude": job.latitude,
+            "longitude": job.longitude,
+        }
+        for job in jobs
+        if not job.remote and job.latitude is not None and job.longitude is not None
+    ]
 
     return render(request, "jobs/list.html", {
         "jobs": jobs,
@@ -147,6 +151,7 @@ def edit_job(request, job_id):
         form = JobForm(request.POST, instance=job)
         selected_skills = Skill.objects.filter(id__in=request.POST.getlist("skills"))
         previous_location = (
+            job.address,
             job.city,
             job.zip_code,
             job.region,
@@ -157,6 +162,7 @@ def edit_job(request, job_id):
         if form.is_valid():
             saved_job = form.save(commit=False)
             current_location = (
+                saved_job.address,
                 saved_job.city,
                 saved_job.zip_code,
                 saved_job.region,
@@ -178,9 +184,10 @@ def edit_job(request, job_id):
                         saved_job.region,
                         saved_job.country,
                         saved_job.zip_code,
+                        address=saved_job.address,
                     )
                 except GeocodingError as error:
-                    form.add_error("city", str(error))
+                    form.add_error("address", str(error))
                 else:
                     saved_job.latitude, saved_job.longitude = coordinates
 
@@ -220,9 +227,10 @@ def post_job(request):
                         job.region,
                         job.country,
                         job.zip_code,
+                        address=job.address,
                     )
                 except GeocodingError as error:
-                    form.add_error("city", str(error))
+                    form.add_error("address", str(error))
                 else:
                     job.latitude, job.longitude = coordinates
 

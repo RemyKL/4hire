@@ -11,7 +11,7 @@
     <h3>{{ job.company }} </h3>
     <p>{{ job.description }}</p>
     <p>{{ job.salary_minimum }} - {{ job.salary_maximum }}</p>
-    <p>{{ job.city }}, {{ job.country }}</p>
+    <p>{% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.country }}{% endif %}</p>
     <form method="post" action="{% url 'cart.remove' id=job.id %}">
         {% csrf_token %}
         <button class="btn bg-dark text-white" type="submit">Remove from cart</button>

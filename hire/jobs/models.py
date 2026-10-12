@@ -9,15 +9,16 @@ class Job(models.Model):
     company = models.CharField(max_length=255)
     description = models.TextField()
     skills = models.ManyToManyField('Skill', related_name='jobs', blank=True)
-    city = models.CharField(max_length=100)
+    address = models.CharField(max_length=255, blank=True, default="")
+    city = models.CharField(max_length=100, blank=True)
     zip_code = models.CharField(
         max_length=10,
         blank=True,
         default="",
         verbose_name="ZIP code",
     )
-    region = models.CharField(max_length=100)
-    country = models.CharField(max_length=100)
+    region = models.CharField(max_length=100, blank=True)
+    country = models.CharField(max_length=100, blank=True)
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     salary_minimum = models.DecimalField(max_digits=10, decimal_places=2)
