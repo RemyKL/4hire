@@ -28,18 +28,55 @@ def apply(request, id):
             request.session.modified = True
     return redirect("applications.index")
 
-@login_required
+@recruiter_required
 def job_applications(request, job_id):
     job = get_object_or_404(Job, id=job_id, posted_by=request.user)
     applications = job.applications.select_related(
         'applicant', 'applicant__jobseekerprofile'
-    ).prefetch_related(
-        'applicant__jobseekerprofile__skills', 'applicant__jobseekerprofile__projects'
     )
+    use_map = request.GET.get('view') == 'map'
+    cities = {}
+    mapped_count = 0
+    if use_map:
+        for application in applications:
+            profile = getattr(application.applicant, 'jobseekerprofile', None)
+            if profile is None or profile.latitude is None or profile.longitude is None:
+                continue
+            location = (profile.city.strip(), profile.region.strip(), profile.country.strip())
+            if not all(location):
+                continue
+            key = tuple(part.casefold() for part in location)
+            if key not in cities:
+                cities[key] = {
+                    'city': location[0],
+                    'region': location[1],
+                    'country': location[2],
+                    'count': 0,
+                    'latitude': 0,
+                    'longitude': 0,
+                }
+            city = cities[key]
+            city['count'] += 1
+            city['latitude'] += profile.latitude
+            city['longitude'] += profile.longitude
+            mapped_count += 1
+
+        for city in cities.values():
+            city['latitude'] /= city['count']
+            city['longitude'] /= city['count']
+    else:
+        applications = applications.prefetch_related(
+            'applicant__jobseekerprofile__skills', 'applicant__jobseekerprofile__projects'
+        )
+
     return render(request, 'applications/job_applications.html', {
         'job': job,
         'applications': applications,
         'stages': Application.Status.values,
+        'use_map': use_map,
+        'map_cities': list(cities.values()),
+        'mapped_count': mapped_count,
+        'unmapped_count': len(applications) - mapped_count if use_map else 0,
     })
 
 @login_required

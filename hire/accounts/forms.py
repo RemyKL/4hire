@@ -25,6 +25,11 @@ class SignUpForm(UserCreationForm):
         widget=forms.Textarea(attrs={"rows": 4}), required=False,
         label="Work experience (job seekers)"
         )
+    address = forms.CharField(max_length=255, required=False, label="Address (job seekers)")
+    city = forms.CharField(max_length=100, required=False, label="City (job seekers)")
+    zip_code = forms.CharField(max_length=10, required=False, label="ZIP code (job seekers)")
+    region = forms.CharField(max_length=100, required=False, label="Region (job seekers)")
+    country = forms.CharField(max_length=100, required=False, label="Country (job seekers)")
     class Meta:
         model = UserCreationForm.Meta.model
         fields = ("username", "email", "password1", "password2")
@@ -35,6 +40,14 @@ class SignUpForm(UserCreationForm):
         for field in self.fields.values():
             field.help_text = ""
         self.fields["email"].required = True
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("role") == UserRole.Role.JOB_SEEKER:
+            for name in ("address", "city", "zip_code", "region", "country"):
+                if name not in self.errors and not cleaned_data.get(name):
+                    self.add_error(name, "Job seekers must fill this in.")
+        return cleaned_data
 
 
 class ContactEmailForm(forms.ModelForm):
@@ -55,6 +68,7 @@ class JobSeekerProfileForm(forms.ModelForm):
             "work_experience",
             "links",
             "visible_to_recruiters",
+            "address",
             "city",
             "zip_code",
             "region",
@@ -77,21 +91,10 @@ class JobSeekerProfileForm(forms.ModelForm):
             "zip_code": "ZIP code",
         }
 
-    def clean(self):
-        cleaned_data = super().clean()
-        radius = cleaned_data.get("commute_radius_miles")
-        zip_code = cleaned_data.get("zip_code")
-
-        if radius is not None and not zip_code:
-            self.add_error(
-                "zip_code",
-                "Enter a ZIP code before setting a commute radius.",
-            )
-        if cleaned_data.get("role") == UserRole.Role.JOB_SEEKER:
-            for name in ["headline", "education", "work_experience"]:
-                if not cleaned_data.get(name, "").strip():
-                    self.add_error(name, "Job seekers must fill this in.")
-        return cleaned_data
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("address", "city", "zip_code", "region", "country"):
+            self.fields[name].required = True
 
 
 class RecruiterProfileForm(forms.ModelForm):

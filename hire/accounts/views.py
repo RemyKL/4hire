@@ -3,6 +3,7 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -25,18 +26,40 @@ def signup(request):
     if request.method == "POST":
         form = SignUpForm(request.POST)
         if form.is_valid():
-            user = form.save()
             role = form.cleaned_data["role"]
-            UserRole.objects.create(user=user, role=role)
+            coordinates = None
             if role == UserRole.Role.JOB_SEEKER:
-                JobSeekerProfile.objects.create(
-                    user=user,
-                    headline=form.cleaned_data["headline"],
-                    education=form.cleaned_data["education"],
-                    work_experience=form.cleaned_data["work_experience"],
+                try:
+                    coordinates = geocode_location(
+                        form.cleaned_data["city"],
+                        form.cleaned_data["region"],
+                        form.cleaned_data["country"],
+                        form.cleaned_data["zip_code"],
+                        address=form.cleaned_data["address"],
                     )
-            auth_login(request, user)
-            return redirect("accounts.profile")
+                except GeocodingError as error:
+                    form.add_error("address", str(error))
+
+            if not form.errors:
+                with transaction.atomic():
+                    user = form.save()
+                    UserRole.objects.create(user=user, role=role)
+                    if role == UserRole.Role.JOB_SEEKER:
+                        JobSeekerProfile.objects.create(
+                            user=user,
+                            headline=form.cleaned_data["headline"],
+                            education=form.cleaned_data["education"],
+                            work_experience=form.cleaned_data["work_experience"],
+                            address=form.cleaned_data["address"],
+                            city=form.cleaned_data["city"],
+                            zip_code=form.cleaned_data["zip_code"],
+                            region=form.cleaned_data["region"],
+                            country=form.cleaned_data["country"],
+                            latitude=coordinates[0],
+                            longitude=coordinates[1],
+                        )
+                auth_login(request, user)
+                return redirect("accounts.profile")
     elif request.method == "GET":
         form = SignUpForm()
 
@@ -88,6 +111,7 @@ def profile(request):
     previous_location = None
     if existing_profile and not recruiter_view:
         previous_location = (
+            existing_profile.address,
             existing_profile.city,
             existing_profile.zip_code,
             existing_profile.region,
@@ -101,6 +125,7 @@ def profile(request):
             saved_profile.user = request.user
             if not recruiter_view:
                 current_location = (
+                    saved_profile.address,
                     saved_profile.city,
                     saved_profile.zip_code,
                     saved_profile.region,
@@ -109,28 +134,20 @@ def profile(request):
                 location_changed = current_location != previous_location
                 coordinates = (saved_profile.latitude, saved_profile.longitude)
 
-                if (
-                    saved_profile.commute_radius_miles is None
-                    or not saved_profile.zip_code
-                ):
-                    coordinates = None
-                elif location_changed or any(value is None for value in coordinates):
+                if location_changed or any(value is None for value in coordinates):
                     try:
                         coordinates = geocode_location(
                             saved_profile.city,
                             saved_profile.region,
                             saved_profile.country,
                             saved_profile.zip_code,
+                            address=saved_profile.address,
                         )
                     except GeocodingError as error:
-                        form.add_error("city", str(error))
+                        form.add_error("address", str(error))
 
                 if not form.errors:
-                    if coordinates is None:
-                        saved_profile.latitude = None
-                        saved_profile.longitude = None
-                    else:
-                        saved_profile.latitude, saved_profile.longitude = coordinates
+                    saved_profile.latitude, saved_profile.longitude = coordinates
                     saved_profile.save()
                     form.save_m2m()
                     return redirect("accounts.profile")

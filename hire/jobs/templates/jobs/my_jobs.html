@@ -28,6 +28,7 @@
     </p>
     <a href="{% url 'jobs.edit_job' job.id %}">Edit</a>
     <a href="{% url 'applications.job_applications' job.id %}">Applications ({{ job.applications.count }})</a>
+    <a href="{% url 'applications.job_applications' job.id %}?view=map">Applicant map</a>
     <a href="{% url 'applications.pipeline' job.id %}">Pipeline</a>
 
     <hr>

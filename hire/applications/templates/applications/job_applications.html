@@ -21,9 +21,17 @@
 <section>
   <h1>Applications: {{ job.title }}</h1>
   <a href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a> ·
-  <a href="{% url 'applications.pipeline' job.id %}">View Pipeline</a>
+  <a href="{% url 'applications.pipeline' job.id %}">View Pipeline</a> ·
+  {% if use_map %}
+  <a href="{% url 'applications.job_applications' job.id %}">View applications</a>
+  {% else %}
+  <a href="{% url 'applications.job_applications' job.id %}?view=map">View applicant map</a>
+  {% endif %}
   <hr>
 
+  {% if use_map %}
+    {% include "applications/_city_map.html" %}
+  {% else %}
   {% for app in applications %}
   {% with profile=app.applicant.jobseekerprofile %}
   <div id="application-{{ app.id }}">
@@ -106,5 +114,6 @@
   {% empty %}
   <p>No applications yet.</p>
   {% endfor %}
+  {% endif %}
 </section>
 {% endblock %}
