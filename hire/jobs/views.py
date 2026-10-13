@@ -1,4 +1,4 @@
-from django.http import HttpResponseForbidden, JsonResponse
+from django.http import HttpResponseForbidden, JsonResponse, request
 from django.shortcuts import render
 
 from accounts.models import JobSeekerProfile, UserRole
@@ -11,6 +11,14 @@ from .models import Job, Skill
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+
+from hire.location import (
+    GeocodingError,
+    geocode_location,
+    job_is_within_radius,
+    distance_in_miles,
+)
+import math
 
 def is_recruiter(user):
     return (user.is_authenticated and UserRole.objects.filter(user=user, role=UserRole.Role.RECRUITER).exists())
@@ -68,7 +76,55 @@ def jobs_list(request):
     commute_filter_active = False
     commute_filter_message = ""
     commute_radius = None
-    if request.user.is_authenticated and not is_recruiter(request.user):
+
+    latitude = request.GET.get("latitude")
+    longitude = request.GET.get("longitude")
+    distance = request.GET.get("distance")
+
+    current_location_filter = None
+    distance_filter_error = ""
+
+    if any(value is not None for value in (latitude, longitude, distance)):
+        try:
+            latitude = float(latitude)
+            longitude = float(longitude)
+            distance = float(distance)
+
+            if not all(math.isfinite(value) for value in (
+                latitude, longitude, distance
+            )):
+                raise ValueError
+
+            if not (-90 <= latitude <= 90):
+                raise ValueError
+
+            if not (-180 <= longitude <= 180):
+                raise ValueError
+
+            if distance <= 0:
+                raise ValueError
+
+            current_location_filter = (latitude, longitude, distance)
+        except (TypeError, ValueError):
+            distance_filter_error = "Enter a valid distance and location."
+
+    if current_location_filter is not None:
+        latitude, longitude, distance = current_location_filter
+
+        jobs = [
+            job
+            for job in jobs
+            if job.latitude is not None
+            and job.longitude is not None
+            and distance_in_miles(
+                latitude,
+                longitude,
+                job.latitude,
+                job.longitude,
+            ) <= distance
+        ]
+
+    elif request.user.is_authenticated and not is_recruiter(request.user):
         profile = JobSeekerProfile.objects.filter(user=request.user).first()
         if profile and profile.commute_radius_miles is not None:
             commute_radius = profile.commute_radius_miles
@@ -118,6 +174,19 @@ def jobs_list(request):
         "commute_radius": commute_radius,
         "map_jobs": map_jobs,
         "use_map": request.GET.get("view") == "map",
+        "distance_filter_value": (
+            current_location_filter[2]
+            if current_location_filter is not None
+            else 50
+        ),
+        "distance_filter_error": distance_filter_error,
+        "distance_filter_active": current_location_filter is not None,
+        "distance_filter_latitude": (
+            current_location_filter[0] if current_location_filter else None
+        ),
+        "distance_filter_longitude": (
+            current_location_filter[1] if current_location_filter else None
+        ),
     })
 
 def skill_search(request):
