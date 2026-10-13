@@ -30,6 +30,7 @@ class JobSeekerProfile(models.Model):
     education = models.TextField()
     work_experience = models.TextField()
     links = models.TextField(blank=True)
+    address = models.CharField(max_length=255, blank=True, default="")
     city = models.CharField(max_length=100, blank=True)
     zip_code = models.CharField(
         max_length=10,

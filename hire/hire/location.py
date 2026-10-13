@@ -48,7 +48,7 @@ def geocode_location(city, region, country, zip_code=None, address=None):
         raise GeocodingError("The location could not be found.")
 
     if address and results[0].get("result_type") not in ("building", "amenity"):
-        raise GeocodingError("The office address could not be located. Check the full address.")
+        raise GeocodingError("The address could not be located. Check the full address.")
 
     try:
         return float(results[0]["lat"]), float(results[0]["lon"])
