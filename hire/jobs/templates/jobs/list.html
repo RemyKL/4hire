@@ -22,6 +22,13 @@
 <div>
         {% if use_map %}
             {% include "jobs/_map.html" %}
+
+            {% if distance_filter_active and not map_jobs %}
+                <p role="status">
+                    No jobs found within {{ distance_filter_value }} miles.
+                    Try increasing the distance or changing your other filters.
+                </p>
+            {% endif %}
         {% else %}
             {% include "jobs/_list.html" %}
         {% endif %}
@@ -61,6 +68,15 @@
     {{ form.visa_sponsorship.label_tag }}
     {{ form.visa_sponsorship }}
 
+    {% if distance_filter_active %}
+    <input type="hidden" name="latitude"
+           value="{{ distance_filter_latitude }}">
+    <input type="hidden" name="longitude"
+           value="{{ distance_filter_longitude }}">
+    <input type="hidden" name="distance"
+           value="{{ distance_filter_value }}">
+    {% endif %}
+
 <label for="skill-search">Skills</label>
 <input id="skill-search" type="search" placeholder="Search skills" autocomplete="off" data-search-url="{% url 'skills.search' %}">
 <div id="skill-results"></div>
@@ -77,8 +93,29 @@
 
 <button type="submit">Apply Filters</button>
 </form>
+    {% if use_map %}
+    <hr>
+    <label for="distance-filter">Distance Filter (miles)</label>
+    <input
+        id="distance-filter"
+        type="number"
+        min="1"
+        required
+        placeholder="Enter distance in miles"
+        value="{{ distance_filter_value }}"
+    >
+
+    {% if distance_filter_error %}
+        <p role="alert">{{ distance_filter_error }}</p>
+    {% endif %}
+    <button id="apply-distance-filter">Apply Distance Filter</button>
+    <p id="location-error" role="alert"></p>
+    {% endif %}
 </div>
 </div>
 <p>Location data powered by <a href="https://www.geoapify.com/">Geoapify</a>.</p>
 <script src="{% static 'jobs/skill-picker.js' %}" defer></script>
+{% if use_map %}
+<script src="{% static 'jobs/job-distance-filter.js' %}" defer></script>
+{% endif %}
 {% endblock %}
