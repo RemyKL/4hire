@@ -1,10 +1,21 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.core.validators import URLValidator
 
 from jobs.models import Skill
 
 from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
+
+
+def clean_https_link(value):
+    link = value.strip()
+    if link:
+        URLValidator(
+            schemes=["https"],
+            message="Enter a valid URL starting with https://.",
+        )(link)
+    return link
 
 
 class SignUpForm(UserCreationForm):
@@ -85,7 +96,7 @@ class JobSeekerProfileForm(forms.ModelForm):
         }
         help_texts = {
             "skills": "List your skills.",
-            "links": "Add additional links (LinkedIn, GitHub, etc.).",
+            "links": "Enter one link per line. Each link must start with https://.",
         }
         labels = {
             "zip_code": "ZIP code",
@@ -93,8 +104,22 @@ class JobSeekerProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["links"].strip = False
         for name in ("address", "city", "zip_code", "region", "country"):
             self.fields[name].required = True
+
+    def clean_links(self):
+        links = []
+        for line_number, line in enumerate(self.cleaned_data["links"].splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                links.append(clean_https_link(line))
+            except forms.ValidationError as error:
+                raise forms.ValidationError(
+                    f"Line {line_number}: {' '.join(error.messages)}"
+                ) from error
+        return "\n".join(links)
 
 
 class RecruiterProfileForm(forms.ModelForm):
@@ -123,9 +148,19 @@ class CandidateSearchForm(forms.Form):
         return cleaned_data
 
 class ProjectForm(forms.ModelForm):
+    link = forms.CharField(
+        required=False,
+        max_length=200,
+        widget=forms.URLInput(),
+        help_text="Enter a link starting with https://.",
+    )
+
     class Meta:
         model = Project
         fields = ["name", "description", "link"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
         }
+
+    def clean_link(self):
+        return clean_https_link(self.cleaned_data["link"])
