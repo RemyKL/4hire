@@ -169,3 +169,10 @@ form p {
     font-size: 16px;
   }
 }
+
+button.button-primary:not(:disabled):active,
+a.button-primary:active,
+.job-footer .button-primary:not(:disabled):active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
