@@ -1,26 +1,59 @@
 <div class="job-list">
-  {% for job in jobs %}
-  <article class="job-card" aria-labelledby="job-title-{{ job.id }}">
-    <div class="job-card-heading"><span class="company-initial" aria-hidden="true">{{ job.company|first|upper }}</span><div><h2 id="job-title-{{ job.id }}">{{ job.title }}</h2>
-    <p class="job-company">{{ job.company }} · {% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.region }}{% endif %}</p></div></div>
-    <p class="job-description">{{ job.description|truncatewords:35 }}</p>
-    <div class="job-tags" aria-label="Job details and skills">
-      <span class="job-tag">{{ job.remote|yesno:"Remote,On-site" }}</span>
-      <span class="job-tag">{{ job.visa_sponsorship|yesno:"Visa sponsorship available,No visa sponsorship" }}</span>
-      {% for skill in job.skills.all %}<span class="job-tag job-tag--skill">{{ skill.name }}</span>{% endfor %}
-    </div>
-    <div class="job-footer">
-      <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
-      {% if user.is_authenticated and user.account_role.role != "recruiter" %}
-      <form method="post" action="{% url 'cart.add' id=job.id %}">
-        {% csrf_token %}<button class="button-primary" type="submit">+ Cart</button>
-      </form>
-      {% elif not user.is_authenticated %}<a href="{% url 'accounts.login' %}">Log in to collect and apply</a>{% endif %}
-    </div>
-    <details class="job-details"><summary>View job details</summary><p>{{ job.description }}</p>{% if not job.remote %}<p>Office: {% if job.address %}{{ job.address }}, {% endif %}{{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}</p>{% endif %}</details>
-    {% if user.is_authenticated %}<a class="job-report" href="{% url 'reports.report_job' job.id %}">Report this job</a>{% else %}<a class="job-report" href="{% url 'accounts.login' %}">Log in to report this job</a>{% endif %}
-  </article>
-  {% empty %}
-  <div class="empty-state" role="status"><h2>No matching jobs yet.</h2><p>Try fewer filters, another location, or a wider salary range.</p><a href="{% url 'jobs.list' %}">Clear filters</a></div>
-  {% endfor %}
+    {% for job in jobs %}
+        <article class="job-card" aria-labelledby="job-title-{{ job.id }}">
+            <div class="job-card-heading">
+                <span class="company-initial" aria-hidden="true">{{ job.company|first|upper }}</span>
+                <div>
+                    <h2 id="job-title-{{ job.id }}">{{ job.title }}</h2>
+                    <p class="job-company">
+                        {{ job.company }} ·
+                        {% if job.remote %}
+                            Remote
+                        {% else %}
+                            {{ job.city }}, {{ job.region }}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <p class="job-description">{{ job.description|truncatewords:35 }}</p>
+            <div class="job-tags" aria-label="Job details and skills">
+                <span class="job-tag">{{ job.remote|yesno:"Remote,On-site" }}</span>
+                <span class="job-tag">{{ job.visa_sponsorship|yesno:"Visa sponsorship available,No visa sponsorship" }}</span>
+                {% for skill in job.skills.all %}<span class="job-tag job-tag--skill">{{ skill.name }}</span>{% endfor %}
+            </div>
+            <div class="job-footer">
+                <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
+                {% if user.is_authenticated and user.account_role.role != "recruiter" %}
+                    <form method="post" action="{% url 'cart.add' id=job.id %}">
+                        {% csrf_token %}
+                        <button class="button-primary" type="submit">+ Cart</button>
+                    </form>
+                {% elif not user.is_authenticated %}
+                    <a href="{% url 'accounts.login' %}">Log in to collect and apply</a>
+                {% endif %}
+            </div>
+            <details class="job-details">
+                <summary>View job details</summary>
+                <p>{{ job.description }}</p>
+                {% if not job.remote %}
+                    <p>
+                        Office:
+                        {% if job.address %}{{ job.address }},{% endif %}
+                        {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}
+                    </p>
+                {% endif %}
+            </details>
+            {% if user.is_authenticated %}
+                <a class="job-report" href="{% url 'reports.report_job' job.id %}">Report this job</a>
+            {% else %}
+                <a class="job-report" href="{% url 'accounts.login' %}">Log in to report this job</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <div class="empty-state" role="status">
+            <h2>No matching jobs yet.</h2>
+            <p>Try fewer filters, another location, or a wider salary range.</p>
+            <a href="{% url 'jobs.list' %}">Clear filters</a>
+        </div>
+    {% endfor %}
 </div>
