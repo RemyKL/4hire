@@ -103,6 +103,9 @@
         {{ form.links }}
         <small>{{ form.links.help_text }}</small>
       </div>
+      {% if form.instance.links %}
+        {% include "accounts/_links.html" with links=form.instance.links %}
+      {% endif %}
     </div>
 
     <div>
@@ -114,7 +117,7 @@
         <h3>{{ project.name }}</h3>
         <p>{{ project.description }}</p>
         {% if project.link %}
-          <p><a href="{{ project.link }}" target="_blank">{{ project.link }}</a></p>
+          <p>{% include "accounts/_links.html" with links=project.link %}</p>
         {% endif %}
       </div>
       {% if not forloop.last %} <hr> {% endif %}
