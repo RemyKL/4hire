@@ -1,0 +1,11 @@
+{% load static %}
+<style>
+  .address-suggestions button {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    text-align: left;
+  }
+</style>
+<script src="{% static 'accounts/location-autocomplete.js' %}"
+        data-autocomplete-url="{% url 'accounts.location_suggestions' %}" defer></script>
