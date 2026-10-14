@@ -5,11 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from jobs.models import Skill
-from hire.location import GeocodingError, geocode_location
+from hire.location import GeocodingError, autocomplete_location, geocode_location
 
 from .forms import CandidateSearchForm, ContactEmailForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
 from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
@@ -20,6 +21,20 @@ User = get_user_model()
 def is_recruiter(user):
     account_role = UserRole.objects.filter(user=user).first()
     return account_role is not None and account_role.role == UserRole.Role.RECRUITER
+
+
+@require_GET
+def location_suggestions(request):
+    query = request.GET.get("q", "").strip()
+    if len(query) > 255:
+        return JsonResponse({"error": "Address search must be 255 characters or fewer."}, status=400)
+    if len(query) < 3:
+        return JsonResponse({"suggestions": []})
+    try:
+        suggestions = autocomplete_location(query)
+    except GeocodingError as error:
+        return JsonResponse({"error": str(error)}, status=503)
+    return JsonResponse({"suggestions": suggestions})
 
 
 def signup(request):
