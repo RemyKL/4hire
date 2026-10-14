@@ -78,11 +78,7 @@
 
       <dt>Links</dt>
       <dd>
-        {% if profile.links %}
-          {{ profile.links|linebreaksbr }}
-        {% else %}
-          No links listed.
-        {% endif %}
+        {% include "accounts/_links.html" with links=profile.links %}
       </dd>
 
       <dt>Projects</dt>
@@ -91,7 +87,7 @@
           <strong>{{ project.name }}</strong><br>
           {{ project.description }}<br>
           {% if project.link %}
-            <a href="{{ project.link }}" target="_blank">{{ project.link }}</a><br>
+            {% include "accounts/_links.html" with links=project.link %}<br>
           {% endif %}
         {% empty %}
           No projects listed.

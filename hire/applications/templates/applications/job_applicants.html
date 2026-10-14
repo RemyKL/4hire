@@ -66,7 +66,7 @@
         <dd>{{ profile.work_experience|linebreaksbr|default:"No work experience listed." }}</dd>
 
         <dt>Links</dt>
-        <dd>{{ profile.links|linebreaksbr|default:"No links listed." }}</dd>
+        <dd>{% include "accounts/_links.html" with links=profile.links %}</dd>
 
         <dt>Projects</dt>
         <dd>
@@ -74,7 +74,7 @@
             <strong>{{ project.name }}</strong><br>
             {{ project.description }}<br>
             {% if project.link %}
-              <a href="{{ project.link }}" target="_blank">{{ project.link }}</a><br>
+              {% include "accounts/_links.html" with links=project.link %}<br>
             {% endif %}
           {% empty %}
             No projects listed.
