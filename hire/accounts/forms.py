@@ -77,7 +77,6 @@ class JobSeekerProfileForm(forms.ModelForm):
             "skills",
             "education",
             "work_experience",
-            "links",
             "visible_to_recruiters",
             "address",
             "city",
@@ -92,11 +91,9 @@ class JobSeekerProfileForm(forms.ModelForm):
             "skills": forms.MultipleHiddenInput(),
             "education": forms.Textarea(attrs={"rows": 4}),
             "work_experience": forms.Textarea(attrs={"rows": 6}),
-            "links": forms.Textarea(attrs={"rows": 3}),
         }
         help_texts = {
             "skills": "List your skills.",
-            "links": "Enter one link per line. Each link must start with https://.",
         }
         labels = {
             "zip_code": "ZIP code",
@@ -104,22 +101,18 @@ class JobSeekerProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["links"].strip = False
         for name in ("address", "city", "zip_code", "region", "country"):
             self.fields[name].required = True
 
-    def clean_links(self):
-        links = []
-        for line_number, line in enumerate(self.cleaned_data["links"].splitlines(), start=1):
-            if not line.strip():
-                continue
-            try:
-                links.append(clean_https_link(line))
-            except forms.ValidationError as error:
-                raise forms.ValidationError(
-                    f"Line {line_number}: {' '.join(error.messages)}"
-                ) from error
-        return "\n".join(links)
+
+class ProfileLinkForm(forms.Form):
+    link = forms.CharField(
+        widget=forms.URLInput(attrs={"form": "add-profile-link"}),
+        help_text="Enter a link starting with https://.",
+    )
+
+    def clean_link(self):
+        return clean_https_link(self.cleaned_data["link"])
 
 
 class RecruiterProfileForm(forms.ModelForm):
