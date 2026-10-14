@@ -47,22 +47,60 @@ searchInput.addEventListener("input", async (event) => {
     const response = await fetch(url);
     const data = await response.json();
 
-    for (const skill of data.skills) {
-        if (isSelected(skill.id)) {
-            continue;
-        }
+    const exactMatch = data.skills.some(skill => skill.name.toLowerCase() === query.toLowerCase());
+    const someMatch = data.skills.some(skill => skill.name.toLowerCase().includes(query.toLowerCase()));
 
+    if (searchInput.dataset.createUrl && !exactMatch && !someMatch) {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = skill.name;
+        button.textContent = "Add " + query;
+        button.addEventListener("click", async () => {
+            const createUrl = searchInput.dataset.createUrl;
+            const csrfToken = document.querySelector(
+                "[name=csrfmiddlewaretoken]"
+            ).value;
 
-        button.addEventListener("click", () => {
-            addSkill(skill);
-            resultsArea.replaceChildren();
-            searchInput.value = "";
-        })
+            const response = await fetch(createUrl, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken,
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: new URLSearchParams({
+                    name: query,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                addSkill(data.skill);
+                resultsArea.replaceChildren();
+                searchInput.value = "";
+            }
+        });
 
         resultsArea.appendChild(button);
+        
+    } else {
+
+        for (const skill of data.skills) {
+            if (isSelected(skill.id)) {
+                continue;
+            }
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = skill.name;
+
+            button.addEventListener("click", () => {
+                addSkill(skill);
+                resultsArea.replaceChildren();
+                searchInput.value = "";
+            })
+
+            resultsArea.appendChild(button);
+        }
     }
 
 })
