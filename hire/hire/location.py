@@ -11,6 +11,48 @@ class GeocodingError(Exception):
     pass
 
 
+def autocomplete_location(query):
+    """Return address suggestions with the location fields used by our forms."""
+    if not settings.GEOAPIFY_KEY:
+        raise GeocodingError("Address suggestions are unavailable right now.")
+
+    parameters = {
+        "text": query,
+        "limit": 5,
+        "format": "json",
+        "lang": "en",
+        "apiKey": settings.GEOAPIFY_KEY,
+    }
+    url = "https://api.geoapify.com/v1/geocode/autocomplete?" + urlencode(parameters)
+    try:
+        with urlopen(url, timeout=10) as response:
+            payload = json.load(response)
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as error:
+        raise GeocodingError("Address suggestions are unavailable right now.") from error
+
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+        raise GeocodingError("Address suggestions could not be read.")
+
+    suggestions = []
+    for result in payload["results"][:5]:
+        if (
+            not isinstance(result, dict)
+            or result.get("result_type") not in ("building", "amenity")
+            or not result.get("formatted")
+            or not result.get("address_line1")
+        ):
+            continue
+        suggestions.append({
+            "label": result["formatted"],
+            "address": result["address_line1"],
+            "city": result.get("city") or "",
+            "zip_code": result.get("postcode") or "",
+            "region": result.get("state") or "",
+            "country": result.get("country") or "",
+        })
+    return suggestions
+
+
 def geocode_location(city, region, country, zip_code=None, address=None):
     """Convert a location into latitude and longitude coordinates using the Geoapify API."""
 

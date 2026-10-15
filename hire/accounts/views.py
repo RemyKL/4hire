@@ -5,13 +5,14 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from jobs.models import Skill
-from hire.location import GeocodingError, geocode_location
+from hire.location import GeocodingError, autocomplete_location, geocode_location
 
-from .forms import CandidateSearchForm, ContactEmailForm, JobSeekerProfileForm, ProjectForm, RecruiterProfileForm, SignUpForm
+from .forms import CandidateSearchForm, ContactEmailForm, JobSeekerProfileForm, ProfileLinkForm, ProjectForm, RecruiterProfileForm, SignUpForm
 from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
 
 User = get_user_model()
@@ -20,6 +21,20 @@ User = get_user_model()
 def is_recruiter(user):
     account_role = UserRole.objects.filter(user=user).first()
     return account_role is not None and account_role.role == UserRole.Role.RECRUITER
+
+
+@require_GET
+def location_suggestions(request):
+    query = request.GET.get("q", "").strip()
+    if len(query) > 255:
+        return JsonResponse({"error": "Address search must be 255 characters or fewer."}, status=400)
+    if len(query) < 3:
+        return JsonResponse({"suggestions": []})
+    try:
+        suggestions = autocomplete_location(query)
+    except GeocodingError as error:
+        return JsonResponse({"error": str(error)}, status=503)
+    return JsonResponse({"suggestions": suggestions})
 
 
 def signup(request):
@@ -118,7 +133,18 @@ def profile(request):
             existing_profile.country,
         )
 
-    if request.method == "POST":
+    link_form = ProfileLinkForm()
+    if request.method == "POST" and not recruiter_view and request.POST.get("action") == "add_link":
+        existing_profile = get_object_or_404(JobSeekerProfile, user=request.user)
+        form = form_class(instance=existing_profile)
+        link_form = ProfileLinkForm(request.POST)
+        if link_form.is_valid():
+            links = existing_profile.links.splitlines()
+            links.append(link_form.cleaned_data["link"])
+            existing_profile.links = "\n".join(links)
+            existing_profile.save(update_fields=["links"])
+            return redirect("accounts.profile")
+    elif request.method == "POST":
         form = form_class(request.POST, instance=existing_profile)
         if form.is_valid():
             saved_profile = form.save(commit=False)
@@ -157,7 +183,24 @@ def profile(request):
     else:
         form = form_class(instance=existing_profile)
 
-    return render(request, template_name, {"form": form, "projects": projects, "selected_skills": selected_skills})
+    profile_links = existing_profile.links.splitlines() if existing_profile and not recruiter_view else []
+    return render(request, template_name, {
+        "form": form, "projects": projects, "selected_skills": selected_skills,
+        "link_form": link_form, "profile_links": profile_links,
+    })
+
+
+@login_required
+@require_POST
+def delete_profile_link(request):
+    profile = get_object_or_404(JobSeekerProfile, user=request.user)
+    links = profile.links.splitlines()
+    link = request.POST.get("link", "")
+    if link in links:
+        links.remove(link)
+        profile.links = "\n".join(links)
+        profile.save(update_fields=["links"])
+    return redirect("accounts.profile")
 
 
 @login_required
@@ -296,3 +339,14 @@ def add_project(request):
         form = ProjectForm()
 
     return render(request, "accounts/project_form.html", {"form": form})
+
+
+@login_required
+@require_POST
+def delete_project(request, project_id):
+    if is_recruiter(request.user):
+        return redirect("accounts.profile")
+
+    project = get_object_or_404(Project, pk=project_id, profile__user=request.user)
+    project.delete()
+    return redirect("accounts.profile")

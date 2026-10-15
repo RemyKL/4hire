@@ -1,51 +1,18 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}4Hire{% endblock %}</title>
-  <style>
-    .navbar,
-    .nav-links {
-      align-items: center;
-      display: flex;
-    }
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_css %}{% endblock %}
 
-    .navbar {
-      justify-content: space-between;
-      padding: 1rem 0;
-      border-bottom: 1px solid;
-    }
-
-    .nav-links {
-      gap: 1rem;
-    }
-
-    .nav-links form {
-      margin: 0;
-    }
-
-    main {
-      margin: 2rem auto;
-      max-width: 720px;
-    }
-
-    .form-section {
-      margin-bottom: 2rem;
-    }
-
-    .field,
-    form p {
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 1rem;
-    }
-  </style>
 </head>
 <body>
   <header>
     <nav class="navbar" aria-label="Primary navigation">
-      <a href="{% url 'home.index' %}">4Hire</a>
+      <a class="brand" href="{% url 'home.index' %}"><span>4</span>Hire</a>
       <a href="{% url 'jobs.list' %}">Jobs</a>
 
       <div class="nav-links">
@@ -74,7 +41,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="page {% block page_class %}page--narrow{% endblock %}">
     {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
