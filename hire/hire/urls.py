@@ -10,5 +10,6 @@ urlpatterns = [
     path("cart/", include("cart.urls")),
     path("applications/", include("applications.urls")),
     path("reports/", include("reports.urls")),
+    path("recommendations/", include("recommendations.urls")),
 
 ]

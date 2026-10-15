@@ -1,0 +1,16 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Home | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+    {% for rec in recs %}
+        <div>
+        <h3>{{ rec.job.title }} at {{ rec.job.company }}</h3>
+        <p>{{ rec.score }}% match · Matching skills: {{ rec.matched|join:", " }}</p>
+        </div>
+    {% empty %}
+        <p>No matches yet. Try adding more skills to your profile.</p>
+    {% endfor %}
+</section>
+{% endblock %}
