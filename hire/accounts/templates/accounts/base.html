@@ -19,6 +19,7 @@
 
     .nav-links {
       gap: 1rem;
+      
     }
 
     .nav-links form {
@@ -49,6 +50,9 @@
       <a href="{% url 'jobs.list' %}">Jobs</a>
 
       <div class="nav-links">
+        {% if user.is_authenticated and user.is_active and user.is_staff %}
+          <a href="{% url 'data:export' %}">Export Data</a>
+        {% endif %}
         {% if user.is_authenticated %}
           {% if user.is_authenticated and user.account_role.role == "recruiter" %}
             <a href="{% url 'jobs.my_jobs' %}">My Jobs</a>
