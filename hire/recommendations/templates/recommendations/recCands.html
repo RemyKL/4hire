@@ -4,13 +4,19 @@
 
 {% block content %}
 <section>
-    {% for rec in recommendations %}
+    {% for rec in recs %}
         <div>
-        <h3>{{ rec.job.title }} at {{ rec.job.company }}</h3>
-        <p>{{ rec.score }}% match · Matching skills: {{ rec.matched|join:", " }}</p>
+            <h3>{{ rec.job.title }} at {{ rec.job.company }}</h3>
+            {% for cand in rec.candidates %}
+                <h4>{{ cand.profile.user }}</h4>
+                <p>{{ cand.score }}% match · Matching skills: {{ cand.matched|join:", " }}</p>
+                <a href="{% url 'messaging:start' cand.profile.user.pk %}">Message</a>
+            {% empty %}
+                <p>No matching candidates yet.</p>
+            {% endfor %}
         </div>
     {% empty %}
-        <p>No matches yet. Try adding more skills to your profile.</p>
+        <p>Post a job with skills to see candidate matches.</p>
     {% endfor %}
 </section>
 {% endblock %}

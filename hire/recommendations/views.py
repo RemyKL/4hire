@@ -2,6 +2,11 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from jobs.models import Job
 from applications.models import Application
+from django.contrib.auth import get_user_model
+from accounts.models import JobSeekerProfile
+
+
+User = get_user_model()
 
 
 # Create your views here.
@@ -22,14 +27,15 @@ def recJobs(request):
         jobs = Job.objects.prefetch_related('skills').all()
 
         for job in jobs:
-            jobSkills = {s.pk for s in job.skills.all()}
-            overlap = userSkills & jobSkills
-            if overlap:
-                recommendations.append({
-                    'job': job,
-                    'score': round(len(overlap) / len(jobSkills) * 100),
-                    'matched': [s.name for s in job.skills.all() if s.id in overlap],
-                })
+            if job.id not in applied_job_ids:
+                jobSkills = {s.pk for s in job.skills.all()}
+                overlap = userSkills & jobSkills
+                if overlap:
+                    recommendations.append({
+                        'job': job,
+                        'score': round(len(overlap) / len(jobSkills) * 100),
+                        'matched': [s.name for s in job.skills.all() if s.id in overlap],
+                    })
 
         recommendations.sort(key=lambda r: r['score'], reverse=True)
 
@@ -38,4 +44,40 @@ def recJobs(request):
 
 @login_required
 def recCands(request):
-    return render(request, "recommendations/recCands.html")
+    user = request.user
+    jobs = Job.objects.filter(posted_by=user)
+
+    recommendations = []
+
+    profiles = list(
+        JobSeekerProfile.objects
+        .filter(visible_to_recruiters=True)
+        .select_related('user')
+        .prefetch_related('skills')
+    )
+    
+    for job in jobs:
+        jobSkills = {s.pk for s in job.skills.all()}
+        already_applied = set(Application.objects.filter(job=job).values_list('applicant_id', flat=True))
+        recommendedCandidates = []
+
+
+        for candidate in profiles:
+            if candidate.user_id in already_applied:
+                continue;
+            overlap = jobSkills & {s.id for s in candidate.skills.all()}
+            if overlap:
+                recommendedCandidates.append({
+                    'profile': candidate,
+                    'score': round(len(overlap) / len(jobSkills) * 100),
+                    'matched': [s.name for s in candidate.skills.all() if s.id in overlap],
+                })
+        recommendedCandidates.sort(key=lambda r: r['score'], reverse=True)
+
+        recommendations.append({
+            'job': job,
+            'candidates': recommendedCandidates
+        })
+    
+
+    return render(request, "recommendations/recCands.html", {'recs': recommendations})
