@@ -1,46 +1,50 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 {% block title %}My Jobs | 4Hire{% endblock %}
+{% block page_class %}jobs-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
+{% endblock %}
 {% block content %}
-    <div>
-        <h1>Job Listings</h1>
-        <a href="{% url 'jobs.post_job' %}">Post Job</a>
-    </div>
-    <hr>
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-        {% for job in jobs %}
-            <div>
-                <h2>{{ job.title }}</h2>
-                <p>{{ job.company }}</p>
-                <p>{{ job.description }}</p>
-                <p>
-                    Location:
-                    {% if job.remote %}
-                        Remote
-                    {% else %}
-                        {% if job.address %}{{ job.address }},{% endif %}
-                        {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}
-                    {% endif %}
-                </p>
-                <p>Salary: ${{ job.salary_minimum }} - ${{ job.salary_maximum }}</p>
-                <p>{{ job.remote|yesno:"Remote,On-site" }}</p>
-                <p>{{ job.visa_sponsorship|yesno:"Visa Sponsorship Available,No Visa Sponsorship" }}</p>
-                <p>
-                    Skills:
-                    {% for skill in job.skills.all %}
-                        <span>{{ skill.name }}</span>
-                        {% if not forloop.last %},{% endif %}
-                    {% empty %}
-                        <span>No skills listed</span>
-                    {% endfor %}
-                </p>
-                <a href="{% url 'jobs.edit_job' job.id %}">Edit</a>
-                <a href="{% url 'applications.job_applications' job.id %}">Applications ({{ job.applications.count }})</a>
-                <a href="{% url 'applications.job_applications' job.id %}?view=map">Applicant map</a>
-                <a href="{% url 'applications.pipeline' job.id %}">Pipeline</a>
-                <hr>
+<section class="jobs-heading recruiter-heading">
+    <div><p class="eyebrow">Your hiring workspace</p><h1>My jobs</h1>
+    <p class="text-muted">Manage your listings and find your next great hire.</p></div>
+    <a class="button button-primary" href="{% url 'jobs.post_job' %}">+ Post a job</a>
+</section>
+<div class="results-toolbar"><h2 class="recruiter-section-title">Job listings</h2><p>{{ jobs|length }} job{{ jobs|length|pluralize }} posted</p></div>
+<div class="job-list">
+{% for job in jobs %}
+    <article class="job-card" aria-labelledby="job-title-{{ job.id }}">
+        <div class="job-card-heading">
+            <span class="company-initial" aria-hidden="true">{{ job.company|first|upper }}</span>
+            <div><h2 id="job-title-{{ job.id }}">{{ job.title }}</h2>
+                <p class="job-company">{{ job.company }} · {% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.region }}{% endif %}</p>
             </div>
-        {% empty %}
-            <p>No job listings posted.</p>
-        {% endfor %}
-    </div>
+        </div>
+        <p class="job-description">{{ job.description|truncatewords:35 }}</p>
+        <div class="job-tags" aria-label="Job details and skills">
+            <span class="job-tag">{{ job.remote|yesno:"Remote,On-site" }}</span>
+            <span class="job-tag">{{ job.visa_sponsorship|yesno:"Visa sponsorship available,No visa sponsorship" }}</span>
+            {% for skill in job.skills.all %}<span class="job-tag job-tag--skill">{{ skill.name }}</span>{% endfor %}
+        </div>
+        <div class="job-footer">
+            <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
+            <div class="recruiter-actions">
+                <a class="button" href="{% url 'jobs.edit_job' job.id %}">Edit job</a>
+                <a class="button button-primary" href="{% url 'applications.job_applications' job.id %}">Applications ({{ job.applications.count }})</a>
+            </div>
+        </div>
+        <div class="recruiter-links">
+            <a href="{% url 'applications.job_applications' job.id %}?view=map">Applicant map</a>
+            <a href="{% url 'applications.pipeline' job.id %}">Pipeline</a>
+        </div>
+        <details class="job-details"><summary>View job details</summary><p>{{ job.description }}</p>
+            {% if not job.remote %}<p>Office: {% if job.address %}{{ job.address }},{% endif %} {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}</p>{% endif %}
+        </details>
+    </article>
+{% empty %}
+    <div class="empty-state" role="status"><h2>Your next hire starts here.</h2><p class="text-muted">You haven’t posted any jobs yet.</p><a class="button button-primary" href="{% url 'jobs.post_job' %}">Post your first job</a></div>
+{% endfor %}
+</div>
 {% endblock %}
