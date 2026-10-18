@@ -28,18 +28,21 @@
             <button class="button-primary filter-submit" type="submit">Apply filters</button>
         </form>
         <h3 class="filter-section-title">Save this search</h3>
-        <form method="post" action="{% url 'accounts.save_search' %}">
+        <form class="save-search-form" method="post" action="{% url 'accounts.save_search' %}">
             {% csrf_token %}
             <input type="hidden" name="city" value="{{ form.city.value|default:'' }}">
             <input type="hidden" name="region" value="{{ form.region.value|default:'' }}">
             <input type="hidden" name="country" value="{{ form.country.value|default:'' }}">
             <input type="hidden" name="projects" value="{{ form.projects.value|default:'' }}">
             {% for skill in selected_skills %}<input type="hidden" name="skills" value="{{ skill.id }}">{% endfor %}
-            <label for="search-name">Name</label>
-            <input id="search-name" type="text" name="name" maxlength="100" required>
-            <button class="button filter-submit" type="submit">Save search</button>
+            <div class="field">
+                <label class="visually-hidden" for="search-name">Search name</label>
+                <input id="search-name" type="text" name="name" maxlength="100" placeholder="Name this search…" aria-describedby="save-search-hint" required>
+                <span id="save-search-hint" class="text-muted editor-hint">Save your applied filters to use them again.</span>
+            </div>
+            <button class="button button-raised filter-submit" type="submit">Save search</button>
         </form>
-        <p><a href="{% url 'accounts.saved_searches' %}">View saved searches</a></p>
+        <a class="saved-search-link" href="{% url 'accounts.saved_searches' %}">View saved searches</a>
     </aside>
     <section aria-label="Candidate results">
         <div class="results-toolbar"><h2 class="recruiter-section-title">Candidates</h2><p>{{ candidates|length }} candidate{{ candidates|length|pluralize }}</p></div>

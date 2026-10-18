@@ -113,6 +113,16 @@
   color: #9b2020;
   border-color: #9b2020;
 }
+.job-delete .button-danger,
+.saved-search-footer .button-danger {
+  background: #9b2020;
+  color: white;
+  border-color: var(--color-border);
+}
+.job-delete .button-danger:hover,
+.saved-search-footer .button-danger:hover {
+  background: #7d1919;
+}
 .candidate-name {
   color: var(--color-text);
   text-decoration: none;
@@ -147,4 +157,18 @@
   .recruiter-actions .button {
     flex: 1;
   }
+}
+
+.saved-search-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.save-search-form {
+  margin-top: 16px;
+}
+.saved-search-footer > p {
+  margin: 0;
+  font-size: 13px;
+  flex: 1 1 240px;
 }
