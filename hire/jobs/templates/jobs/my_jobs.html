@@ -31,7 +31,7 @@
         <div class="job-footer">
             <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
             <div class="recruiter-actions">
-                <a class="button" href="{% url 'jobs.edit_job' job.id %}">Edit job</a>
+                <a class="button button-raised" href="{% url 'jobs.edit_job' job.id %}">Edit job</a>
                 <a class="button button-primary" href="{% url 'applications.job_applications' job.id %}">Applications ({{ job.applications.count }})</a>
             </div>
         </div>

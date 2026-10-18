@@ -36,7 +36,7 @@
         <div class="checkbox-field">{{ form.visa_sponsorship }}{{ form.visa_sponsorship.label_tag }}{{ form.visa_sponsorship.errors }}</div>
     </fieldset>
     <div class="editor-actions">
-        <a class="button" href="{% url 'jobs.my_jobs' %}">Cancel</a>
+        <a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Cancel</a>
         <button class="button-primary" type="submit">{% if job %}Save changes{% else %}Post job{% endif %}</button>
     </div>
 </form>

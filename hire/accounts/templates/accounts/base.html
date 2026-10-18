@@ -29,7 +29,7 @@
           <a href="{% url 'accounts.profile' %}">Profile</a>
           <form method="post" action="{% url 'accounts.logout' %}">
             {% csrf_token %}
-            <button type="submit">Log Out</button>
+            <button class="button-raised" type="submit">Log Out</button>
           </form>
         {% else %}
           <a href="{% url 'accounts.signup' %}">Sign Up</a>

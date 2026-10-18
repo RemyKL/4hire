@@ -170,6 +170,11 @@ form p {
   }
 }
 
+.button-raised {
+  box-shadow: var(--shadow-action);
+  font-weight: 600;
+}
+.button-raised:not(:disabled):active,
 button.button-primary:not(:disabled):active,
 a.button-primary:active,
 .job-footer .button-primary:not(:disabled):active {
