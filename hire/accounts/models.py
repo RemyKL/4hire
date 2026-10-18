@@ -81,3 +81,20 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class SavedSearch(models.Model):
+    """A recruiter's saved candidate search."""
+    recruiter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_searches')
+    name = models.CharField(max_length=100)
+    city = models.CharField(max_length=100, blank=True)
+    region = models.CharField(max_length=100, blank=True)
+    country = models.CharField(max_length=100, blank=True)
+    projects = models.CharField(max_length=200, blank=True)
+    skills = models.ManyToManyField('jobs.Skill', blank=True)
+    # Candidates the recruiter has already seen; any other match counts as new.
+    seen_candidates = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return str(self.id) + ' - ' + self.name
