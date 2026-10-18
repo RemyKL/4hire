@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from jobs.models import Job, Skill
 
-from .models import JobSeekerProfile, Project, RecruiterProfile, UserRole
+from .models import JobSeekerProfile, Project, RecruiterProfile, SavedSearch, UserRole
 
 
 @admin.register(UserRole)
@@ -23,3 +23,8 @@ class JobSeekerProfileAdmin(admin.ModelAdmin):
 class RecruiterProfileAdmin(admin.ModelAdmin):
     list_display = ("user", "company", "job_title")
     search_fields = ("user__username", "company", "job_title")
+
+@admin.register(SavedSearch)
+class SavedSearchAdmin(admin.ModelAdmin):
+    list_display = ("name", "recruiter", "created_at")
+    search_fields = ("name", "recruiter__username")

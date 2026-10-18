@@ -1,0 +1,29 @@
+{% extends "accounts/base.html" %}
+{% block title %}Saved Searches | 4Hire{% endblock %}
+{% block content %}
+<section>
+  <h1>Saved Searches</h1>
+  <p>Run a saved search to see its candidates again. New matches are candidates you have not seen in that search yet.</p>
+  <hr />
+  {% for item in searches %}
+  <div>
+    <h2>{{ item.search.name }}{% if item.new_count %} ({{ item.new_count }} new){% endif %}</h2>
+    <p>
+      {% if item.search.city %}City: {{ item.search.city }} · {% endif %}
+      {% if item.search.region %}Region: {{ item.search.region }} · {% endif %}
+      {% if item.search.country %}Country: {{ item.search.country }} · {% endif %}
+      {% if item.search.projects %}Projects: {{ item.search.projects }} · {% endif %}
+      Skills: {% for skill in item.search.skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% empty %}any{% endfor %}
+    </p>
+    <a href="{% url 'accounts.run_saved_search' item.search.id %}">Run search</a>
+    <form method="post" action="{% url 'accounts.delete_saved_search' item.search.id %}" style="display: inline">
+      {% csrf_token %}
+      <button type="submit">Delete</button>
+    </form>
+    <hr />
+  </div>
+  {% empty %}
+  <p>No saved searches yet. Search on the <a href="{% url 'accounts.candidates' %}">Candidates</a> page and save it.</p>
+  {% endfor %}
+</section>
+{% endblock %}

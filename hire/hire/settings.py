@@ -76,6 +76,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "accounts.context_processors.new_match_count",
             ],
         },
     },
@@ -143,13 +144,21 @@ GEOAPIFY_KEY = _read_env_value("GEOAPIFY_KEY")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Emails print to the runserver console instead of being delivered.
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# Emails are sent through Gmail when EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are in .env.
+# EMAIL_HOST_PASSWORD must be a 16-character Gmail app password, not the normal account password.
+# Without them, emails print to the runserver console instead of being delivered.
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
 EMAIL_HOST_USER = _read_env_value("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = _read_env_value("EMAIL_HOST_PASSWORD")
-DEFAULT_FROM_EMAIL = f"4hire <{EMAIL_HOST_USER}>"
+# Google shows app passwords with spaces ("abcd efgh ijkl mnop"), so remove them.
+EMAIL_HOST_PASSWORD = _read_env_value("EMAIL_HOST_PASSWORD").replace(" ", "")
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    DEFAULT_FROM_EMAIL = f"4hire <{EMAIL_HOST_USER}>"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    DEFAULT_FROM_EMAIL = "4hire <noreply@4hire.local>"
 
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
