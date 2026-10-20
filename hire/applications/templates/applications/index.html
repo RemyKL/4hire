@@ -1,24 +1,109 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
-{% block title %}Home | 4Hire{% endblock %}
+{% block title %}My Applications | 4Hire{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <style>
+      .apps-table-wrap {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        overflow-x: auto;
+      }
+      .apps-table { width: 100%; border-collapse: collapse; }
+      .apps-table th {
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 400;
+        color: var(--color-muted);
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--color-text);
+        white-space: nowrap;
+      }
+      .apps-table td {
+        padding: 18px;
+        border-bottom: 1px solid #d9dcd2;
+        vertical-align: top;
+        font-size: 14px;
+      }
+      .apps-table tr:last-child td { border-bottom: 0; }
+      .apps-table tbody tr:hover { background: #f7f8f3; }
+
+      .apps-job { font-weight: 600; font-size: 15px; margin: 0; }
+      .apps-company { margin: 2px 0 0; font-size: 13px; color: var(--color-muted); }
+      .apps-date { white-space: nowrap; color: var(--color-muted); }
+      .apps-note { color: var(--color-muted); white-space: pre-line; max-width: 340px; }
+
+      .status-badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border: 1px solid;
+        font: 12px/1.5 monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+      }
+      .status-pending   { background: #fff8e1; border-color: #e6cf85; color: #7a5b00; }
+      .status-accepted  { background: #e8f5e9; border-color: #9fcfa3; color: #1e6b2a; }
+      .status-rejected  { background: #fdecea; border-color: #e3a29c; color: #8c2118; }
+      .status-withdrawn { background: #f1f1ee; border-color: #c3c7ba; color: #555; }
+
+      @media (max-width: 768px) {
+        .apps-table thead { display: none; }
+        .apps-table, .apps-table tbody, .apps-table tr, .apps-table td { display: block; width: 100%; }
+        .apps-table tr { padding: 16px 18px; border-bottom: 1px solid var(--color-border); }
+        .apps-table td { padding: 4px 0; border: 0; }
+        .apps-table td[data-label]::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          color: var(--color-muted);
+          margin-top: 8px;
+        }
+        .apps-note { max-width: none; }
+      }
+    </style>
+{% endblock %}
 
 {% block content %}
-<section>
-  <h1>Applications</h1>
-  <table>
-        <tr><th>Job</th><th>Applied</th><th>Status</th><th>Note</th></tr>
-        {% for app in applications %}
-        <tr>
-        <td>{{ app.job.title }}</td>
-        <td>{{ app.applied_at|date:"M d, Y" }}</td>
-        <td>
-            <span class="status-badge status-{{ app.status }}">
-            {{ app.get_status_display }}
-            </span>
-        </td>
-        <td>{{ app.note|default:"—" }}</td>
-        </tr>
-        {% endfor %}
-    </table>
+<section class="jobs-heading">
+  <p class="eyebrow">Your progress</p>
+  <h1>My Applications</h1>
+  <p class="text-muted">Track every job you've applied to and see where each one stands.</p>
 </section>
+
+{% if applications %}
+<div class="apps-table-wrap">
+  <table class="apps-table">
+    <thead>
+      <tr><th>Job</th><th>Applied</th><th>Status</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>
+          <p class="apps-job">{{ app.job.title }}</p>
+          <p class="apps-company">{{ app.job.company }}</p>
+        </td>
+        <td class="apps-date" data-label="Applied">{{ app.applied_at|date:"M d, Y" }}</td>
+        <td data-label="Status">
+          <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+        </td>
+        <td class="apps-note" data-label="Note">{{ app.note|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state" role="status">
+  <h2>No applications yet.</h2>
+  <p>Jobs you apply to will show up here with their status.</p>
+  <a href="{% url 'jobs.list' %}">Browse jobs</a>
+</div>
+{% endif %}
 {% endblock %}
