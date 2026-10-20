@@ -22,10 +22,12 @@
           {% if user.is_authenticated and user.account_role.role == "recruiter" %}
             <a href="{% url 'jobs.my_jobs' %}">My Jobs</a>
             <a href="{% url 'accounts.candidates' %}">Candidates</a>
+            <a href="{% url 'recommendations.recCands' %}">Recommendations</a>
             <a href="{% url 'accounts.saved_searches' %}">Saved Searches{% if new_match_count %} ({{ new_match_count }} new){% endif %}</a>
           {% else %}
             <a href="{% url 'cart.index' %}">Cart</a>
             <a href="{% url 'applications.index' %}">Applications</a>
+            <a href="{% url 'recommendations.recJobs' %}">Recommendations</a>
           {% endif %}
           <a href="{% url 'accounts.people' %}">People</a>
           <a href="{% url 'messaging:inbox' %}">Messages</a>

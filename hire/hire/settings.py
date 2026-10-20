@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "applications",
     "messaging",
     "reports",
+    "recommendations",
     "data",
 ]
 

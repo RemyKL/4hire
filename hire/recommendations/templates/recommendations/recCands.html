@@ -1,0 +1,22 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Home | 4Hire{% endblock %}
+
+{% block content %}
+<section>
+    {% for rec in recs %}
+        <div>
+            <h3>{{ rec.job.title }} at {{ rec.job.company }}</h3>
+            {% for cand in rec.candidates %}
+                <h4>{{ cand.profile.user }}</h4>
+                <p>{{ cand.score }}% match · Matching skills: {{ cand.matched|join:", " }}</p>
+                <a href="{% url 'messaging:start' cand.profile.user.pk %}">Message</a>
+            {% empty %}
+                <p>No matching candidates yet.</p>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p>Post a job with skills to see candidate matches.</p>
+    {% endfor %}
+</section>
+{% endblock %}
