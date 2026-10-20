@@ -1,31 +1,129 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
-{% block title %}Home | 4Hire{% endblock %}
+{% block title %}Opportunity Cart | 4Hire{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <style>
+
+    .cart-job-heading { padding-bottom: 15px; }
+    .cart-job-heading .job-salary { margin-left: auto; white-space: nowrap; }
+
+    .job-footer { align-items: flex-start; }
+    .job-footer .job-details { flex: 1; min-width: 0; margin-top: 0; }
+    .job-footer .job-details[open] { border-top: 0; padding-top: 0; }
+    .job-footer .job-details[open] p { margin-top: 12px; }
+    .cart-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-left: auto; }
+    .cart-actions form { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+
+    .job-details summary,
+    .button-secondary,
+    .applied-badge,
+    .cart-actions .button-primary,
+    .cart-actions input[type="text"] {
+      box-sizing: border-box;
+      height: 40px;
+      font-size: 13px;
+    }
+    .job-details summary,
+    .button-secondary,
+    .applied-badge,
+    .cart-actions .button-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      white-space: nowrap;
+    }
+    .cart-actions .button-primary { flex-shrink: 0; min-width: 90px; }
+
+    .button-secondary {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .button-secondary:hover { background: #edeee8; }
+
+    .button-secondary,
+    .applied-badge { min-width: 140px; }
+    .applied-badge {
+      border: 1px solid #b6c3ed;
+      background: #edf1ff;
+      color: #244395;
+      font-family: monospace;
+    }
+
+    .cart-actions input[type="text"] {
+      padding: 0 10px;
+      border: 1px solid #a0a398;
+      border-radius: 2px;
+      min-width: 200px;
+    }
+
+    @media (max-width: 768px) {
+      .job-footer { flex-direction: column; align-items: stretch; }
+      .cart-actions, .cart-actions form { flex-direction: column; align-items: stretch; width: 100%; margin-left: 0; }
+      .cart-actions input[type="text"] { min-width: 0; }
+    }
+  </style>
+{% endblock %}
 
 {% block content %}
-<section>
+<section class="jobs-heading">
+  <p class="eyebrow">Your shortlist</p>
   <h1>Opportunity Cart</h1>
+  <p class="text-muted">Review the jobs you've collected, add an optional note, and apply.</p>
+</section>
+
+<div class="job-list">
   {% for job in jobs %}
-  <div>
-    <h2>{{ job.title }}</h2>
-    <h3>{{ job.company }} </h3>
-    <p>{{ job.description }}</p>
-    <p>{{ job.salary_minimum }} - {{ job.salary_maximum }}</p>
-    <p>{% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.country }}{% endif %}</p>
-    <form method="post" action="{% url 'cart.remove' id=job.id %}">
-        {% csrf_token %}
-        <button class="btn bg-dark text-white" type="submit">Remove from cart</button>
-    </form>
-    {% if job.id in applied_jobs %}
-        <span>Already applied!</span>
-    {% else %}
-        <form method="post" action="{% url 'applications.apply' job.id %}">
-        {% csrf_token %}
-        <input type="text" name="note" placeholder="Optional note">
-        <button type="submit">Apply</button>
+  <article class="job-card" aria-labelledby="cart-job-{{ job.id }}">
+    <div class="job-card-heading cart-job-heading">
+      <span class="company-initial" aria-hidden="true">{{ job.company|first|upper }}</span>
+      <div>
+        <h2 id="cart-job-{{ job.id }}">{{ job.title }}</h2>
+        <p class="job-company">
+          {{ job.company }} ·
+          {% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.country }}{% endif %}
+        </p>
+      </div>
+      <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
+    </div>
+
+    <div class="job-footer">
+      <details class="job-details">
+        <summary>View job details</summary>
+        <p>{{ job.description }}</p>
+      </details>
+      <div class="cart-actions">
+        <form method="post" action="{% url 'cart.remove' id=job.id %}">
+          {% csrf_token %}
+          <button class="button-secondary" type="submit">Remove</button>
         </form>
-    {% endif %}
+
+        {% if job.id in applied_jobs %}
+          <span class="applied-badge">Already applied ✓</span>
+        {% else %}
+          <form method="post" action="{% url 'applications.apply' job.id %}">
+            {% csrf_token %}
+            <input type="text" name="note" placeholder="Optional note">
+            <button class="button-primary" type="submit">Apply</button>
+          </form>
+        {% endif %}
+      </div>
+
+    </div>
+
+    
+  </article>
+  {% empty %}
+  <div class="empty-state" role="status">
+    <h2>Your cart is empty.</h2>
+    <p>Collect jobs from the job list or your recommendations and they'll show up here.</p>
+    <a href="{% url 'jobs.list' %}">Browse jobs</a>
   </div>
   {% endfor %}
-</section>
+</div>
 {% endblock %}

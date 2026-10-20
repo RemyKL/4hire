@@ -1,22 +1,143 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
-{% block title %}Home | 4Hire{% endblock %}
+{% block title %}Recommended Candidates | 4Hire{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <style>
+      .rec-job { margin-bottom: 44px; }
+      .rec-job-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 2px solid var(--color-text);
+      }
+      .rec-job-header h2 { margin: 0; font-size: 22px; letter-spacing: -0.5px; }
+      .rec-job-company { color: var(--color-muted); font-size: 13px; margin: 2px 0 0; }
+      .rec-job-count { font: 12px/1.5 monospace; text-transform: uppercase; letter-spacing: 1px; color: var(--color-muted); }
+
+      .cand-heading { display: flex; align-items: flex-start; gap: 16px; }
+      .cand-heading .cand-info { flex: 1; min-width: 0; }
+      .cand-heading h3 { margin: 0 0 4px; font-size: 19px; }
+      .cand-meta { margin: 0; font-size: 13px; color: var(--color-muted); }
+      .match-badge {
+        margin-left: auto;
+        white-space: nowrap;
+        font: 700 13px/1.5 monospace;
+        border: 1px solid #9fcfa3;
+        background: #e8f5e9;
+        color: #1e6b2a;
+        padding: 4px 9px;
+      }
+      .job-tag--matched {
+        background: #e8f5e9;
+        border-color: #9fcfa3;
+        color: #1e6b2a;
+        font-weight: 700;
+      }
+      .cand-matched { font-size: 13px; color: var(--color-muted); margin: 0 0 16px; }
+
+      .job-footer { justify-content: flex-end; }
+      .cand-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+      .cand-actions .button-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 40px;
+        padding: 0 18px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        background: var(--color-accent);
+        color: #fff;
+        box-shadow: var(--shadow-action);
+      }
+      .cand-actions .button-link:hover { background: #2545bd; }
+  
+      @media (max-width: 768px) {
+        .cand-heading { flex-wrap: wrap; }
+        .match-badge { margin-left: 56px; }
+        .cand-actions { flex-direction: column; width: 100%; }
+        .cand-actions .button-link { width: 100%; }
+      }
+    </style>
+{% endblock %}
 
 {% block content %}
-<section>
-    {% for rec in recs %}
-        <div>
-            <h3>{{ rec.job.title }} at {{ rec.job.company }}</h3>
-            {% for cand in rec.candidates %}
-                <h4>{{ cand.profile.user }}</h4>
-                <p>{{ cand.score }}% match · Matching skills: {{ cand.matched|join:", " }}</p>
-                <a href="{% url 'messaging:start' cand.profile.user.pk %}">Message</a>
-            {% empty %}
-                <p>No matching candidates yet.</p>
-            {% endfor %}
-        </div>
-    {% empty %}
-        <p>Post a job with skills to see candidate matches.</p>
-    {% endfor %}
+<section class="jobs-heading">
+  <p class="eyebrow">Your talent pipeline</p>
+  <h1>Recommended Candidates</h1>
+  <p class="text-muted">Job seekers ranked by how many of each posting's required skills they have.</p>
 </section>
+
+{% for rec in recs %}
+<section class="rec-job" aria-labelledby="rec-job-{{ rec.job.id }}">
+  <div class="rec-job-header">
+    <div>
+      <h2 id="rec-job-{{ rec.job.id }}">{{ rec.job.title }}</h2>
+      <p class="rec-job-company">{{ rec.job.company }}</p>
+    </div>
+    <span class="rec-job-count">
+      {{ rec.candidates|length }} match{{ rec.candidates|length|pluralize:"es" }}
+    </span>
+  </div>
+
+  <div class="job-list">
+    {% for cand in rec.candidates %}
+    {% with profile=cand.profile %}
+    <article class="job-card">
+      <div class="cand-heading">
+        <span class="company-initial" aria-hidden="true">{{ profile.user.username|first|upper }}</span>
+        <div class="cand-info">
+          <h3>{{ profile.user.username }}</h3>
+          <p class="cand-meta">
+            {{ profile.headline|default:"No headline listed." }}
+            {% if profile.city or profile.region %}
+              · {{ profile.city }}{% if profile.region %}, {{ profile.region }}{% endif %}
+            {% endif %}
+          </p>
+        </div>
+        <span class="match-badge">{{ cand.score }}% match</span>
+      </div>
+
+      <div class="job-tags" aria-label="Skills">
+        {% for skill in profile.skills.all %}
+          <span class="job-tag job-tag--skill{% if skill.name in cand.matched %} job-tag--matched{% endif %}">{{ skill.name }}</span>
+        {% empty %}
+          <span class="job-tag">No skills listed</span>
+        {% endfor %}
+      </div>
+
+      <p class="cand-matched">Matches on: {{ cand.matched|join:", " }}</p>
+
+      <div class="job-footer">
+        <div class="cand-actions">
+          <a class="button-link" href="{% url 'messaging:start' profile.user.pk %}">Message {{ profile.user.username }}</a>
+          {% if profile.user.email %}
+            <a class="button-link" href="{% url 'messaging:email' profile.user.pk %}">Email {{ profile.user.username }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div class="empty-state" role="status">
+      <p>No matching candidates yet. Check that this job has skills listed.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% empty %}
+<div class="empty-state" role="status">
+  <h2>No jobs to match yet.</h2>
+  <p>Post a job with skills to see candidate matches.</p>
+  <a href="{% url 'jobs.my_jobs' %}">Go to My Jobs</a>
+</div>
+{% endfor %}
 {% endblock %}
