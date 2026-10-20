@@ -1,77 +1,181 @@
-{% extends "accounts/base.html" %}
 
-{% block title %}Home | 4Hire{% endblock %}
+
+
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block title %}Recommended Jobs | 4Hire{% endblock %}
+{% block page_class %}jobs-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+{% endblock %}
 
 {% block content %}
+<style>
+  .deck { max-width: 640px; margin: 0 auto; }
+  .deck .job-card { display: none; transition: transform 0.25s ease, opacity 0.25s ease; }
+  .deck .job-card.active { display: block; }
+  .deck .job-card.leave-left  { transform: translateX(-120%) rotate(-8deg); opacity: 0; }
+  .deck .job-card.leave-right { transform: translateX(120%) rotate(8deg);  opacity: 0; }
+  .deck-actions { display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; }
+  .deck-counter { text-align: center; margin-bottom: 0.5rem; }
+  .deck-done { display: none; text-align: center; }
+  .deck .job-card { touch-action: pan-y; user-select: none; cursor: grab; }
+  .deck .job-card.dragging { transition: none; cursor: grabbing; }
+  .deck .job-card.hint-right { box-shadow: 0 0 0 3px #28a745; }
+  .deck .job-card.hint-left  { box-shadow: 0 0 0 3px #dc3545; }
+</style>
 
-<section>
+<section class="deck">
+  <h1>Recommended for you</h1>
+  {% csrf_token %}
+
+  {% if recs %}
+    <p class="deck-counter" id="deck-counter"></p>
+
     {% for rec in recs %}
-        {% with job=rec.job%}
-
-            {% comment %}
-            <!-- <article class="job-card" aria-labelledby="job-title-{{ job.id }}">
-                <h3>{{ job.title }} at {{ job.company }}</h3>
-                <p>{{ rec.score }}% match · Matching skills: {{ rec.matched|join:", " }}</p>
-                <form method="post" action="{% url 'cart.add' id=rec.job.id %}">
-                    {% csrf_token %}
-                    <button class="button-primary" type="submit">+ Cart</button>
-                </form>
-            </article> -->
-            {% endcomment %}
-            
-            <article class="job-card" aria-labelledby="job-title-{{ job.id }}">
-            <div class="job-card-heading">
-                <span class="company-initial" aria-hidden="true">{{ job.company|first|upper }}</span>
-                <div>
-                    <h2 id="job-title-{{ job.id }}">{{ job.title }}</h2>
-                    <p class="job-company">
-                        {{ job.company }} ·
-                        {% if job.remote %}
-                            Remote
-                        {% else %}
-                            {{ job.city }}, {{ job.region }}
-                        {% endif %}
-                    </p>
-                </div>
-            </div>
-            <p class="job-description">{{ job.description|truncatewords:35 }}</p>
-            <div class="job-tags" aria-label="Job details and skills">
-                <span class="job-tag">{{ job.remote|yesno:"Remote,On-site" }}</span>
-                <span class="job-tag">{{ job.visa_sponsorship|yesno:"Visa sponsorship available,No visa sponsorship" }}</span>
-            </div>
-            <div><p>{{ rec.score }}% match · Matching skills: {{ rec.matched|join:", " }}</p></div>
-            <div class="job-footer">
-                <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
-                {% if user.is_authenticated and user.account_role.role != "recruiter" %}
-                    <form method="post" action="{% url 'cart.add' id=job.id %}">
-                        {% csrf_token %}
-                        <button class="button-primary" type="submit">+ Cart</button>
-                    </form>
-                {% elif not user.is_authenticated %}
-                    <a href="{% url 'accounts.login' %}">Log in to collect and apply</a>
-                {% endif %}
-            </div>
-            <details class="job-details">
-                <summary>View job details</summary>
-                <p>{{ job.description }}</p>
-                {% if not job.remote %}
-                    <p>
-                        Office:
-                        {% if job.address %}{{ job.address }},{% endif %}
-                        {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}
-                    </p>
-                {% endif %}
-            </details>
-            {% if user.is_authenticated %}
-                <a class="job-report" href="{% url 'reports.report_job' job.id %}">Report this job</a>
-            {% else %}
-                <a class="job-report" href="{% url 'accounts.login' %}">Log in to report this job</a>
-            {% endif %}
-        </article>
-        {% endwith %}
-    {% empty %}
-        <p>No matches yet. Try adding more skills to your profile.</p>
+      {% with job=rec.job %}
+      <article class="job-card"
+               data-cart-url="{% url 'cart.add' id=job.id %}"
+               data-skip-url="{% url 'recommendations.skip' job.id %}">
+        <div class="job-card-heading">
+          <span class="company-initial" aria-hidden="true">{{ job.company|first|upper }}</span>
+          <div>
+            <h2>{{ job.title }}</h2>
+            <p class="job-company">
+              {{ job.company }} ·
+              {% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.region }}{% endif %}
+            </p>
+          </div>
+          <span class="job-tag">{{ rec.score }}% match</span>
+        </div>
+        <p class="job-description">{{ job.description|truncatewords:35 }}</p>
+        <div class="job-tags">
+          <span class="job-tag">{{ job.remote|yesno:"Remote,On-site" }}</span>
+          <span class="job-tag">{{ job.visa_sponsorship|yesno:"Visa sponsorship available,No visa sponsorship" }}</span>
+          {% for skill in job.skills.all %}
+            <span class="job-tag job-tag--skill">{{ skill.name }}</span>
+          {% endfor %}
+        </div>
+        <p>You match on: {{ rec.matched|join:", " }}</p>
+        <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
+        <details class="job-details">
+          <summary>View job details</summary>
+          <p>{{ job.description }}</p>
+          {% if not job.remote %}
+            <p>Office: {% if job.address %}{{ job.address }},{% endif %}
+               {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}</p>
+          {% endif %}
+        </details>
+      </article>
+      {% endwith %}
     {% endfor %}
+
+    <div class="deck-actions" id="deck-actions">
+      <button type="button" id="skip-btn">✕ Skip</button>
+      <button type="button" id="cart-btn" class="button-primary">+ Cart</button>
+    </div>
+    <p class="deck-counter"><small>Tip: use the ← and → arrow keys</small></p>
+  {% endif %}
+
+  <div class="deck-done" id="deck-done" {% if not recs %}style="display:block"{% endif %}>
+    <h2>You're all caught up</h2>
+    <p>No more recommendations right now. Try adding more skills to your profile.</p>
+    <a href="{% url 'cart.index' %}">Go to your cart</a>
+  </div>
 </section>
 
+<script>
+  const cards = Array.from(document.querySelectorAll('.deck .job-card'));
+  const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+  const counter = document.getElementById('deck-counter');
+  const actions = document.getElementById('deck-actions');
+  const done = document.getElementById('deck-done');
+  const deck = document.querySelector('.deck');
+  const THRESHOLD = 120;
+  let index = 0;
+  let busy = false;
+  let dragging = false;
+  let startX = 0;
+  let dx = 0;
+
+  function show() {
+    if (index >= cards.length) {
+      if (actions) actions.style.display = 'none';
+      if (counter) counter.style.display = 'none';
+      done.style.display = 'block';
+      return;
+    }
+    cards[index].classList.add('active');
+    if (counter) counter.textContent = `Job ${index + 1} of ${cards.length}`;
+  }
+
+  async function act(kind) {
+    if (busy || index >= cards.length) return;
+    busy = true;
+    const card = cards[index];
+    const url = kind === 'cart' ? card.dataset.cartUrl : card.dataset.skipUrl;
+
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'X-CSRFToken': csrf } });
+      if (!res.ok) throw new Error('Request failed');
+    } catch (e) {
+      card.style.transform = '';
+      alert('Something went wrong. Please try again.');
+      busy = false;
+      return;
+    }
+
+    card.style.transform = '';
+    card.classList.add(kind === 'cart' ? 'leave-right' : 'leave-left');
+    setTimeout(() => {
+      card.classList.remove('active', 'leave-left', 'leave-right');
+      index++;
+      show();
+      busy = false;
+    }, 250);
+  }
+
+  deck.addEventListener('pointerdown', (e) => {
+    if (busy || index >= cards.length) return;
+    const card = cards[index];
+    if (!card.contains(e.target)) return;
+    if (e.target.closest('button, a, summary, details')) return;
+    dragging = true;
+    startX = e.clientX;
+    dx = 0;
+    card.classList.add('dragging');
+    card.setPointerCapture(e.pointerId);
+  });
+
+  deck.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const card = cards[index];
+    dx = e.clientX - startX;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+    card.classList.toggle('hint-right', dx > 40);
+    card.classList.toggle('hint-left', dx < -40);
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    const card = cards[index];
+    card.classList.remove('dragging', 'hint-left', 'hint-right');
+    if (dx > THRESHOLD) act('cart');
+    else if (dx < -THRESHOLD) act('skip');
+    else card.style.transform = ''; 
+  }
+  deck.addEventListener('pointerup', endDrag);
+  deck.addEventListener('pointercancel', endDrag);
+
+
+  document.getElementById('skip-btn')?.addEventListener('click', () => act('skip'));
+  document.getElementById('cart-btn')?.addEventListener('click', () => act('cart'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') act('cart');
+    if (e.key === 'ArrowLeft') act('skip');
+  });
+
+  show();
+</script>
 {% endblock %}

@@ -4,6 +4,8 @@ from jobs.models import Job
 from applications.models import Application
 from django.contrib.auth import get_user_model
 from accounts.models import JobSeekerProfile
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 
 
 User = get_user_model()
@@ -24,18 +26,23 @@ def recJobs(request):
                 applicant=request.user
             ).values_list('job_id', flat=True)
 
-        jobs = Job.objects.prefetch_related('skills').all()
+        hidden_ids = set(request.session.get('cart', [])) | set(request.session.get('skipped', []))
+
+        jobs = (
+            Job.objects.prefetch_related('skills')
+            .exclude(id__in=applied_job_ids)
+            .exclude(id__in=hidden_ids)
+        )
 
         for job in jobs:
-            if job.id not in applied_job_ids:
-                jobSkills = {s.pk for s in job.skills.all()}
-                overlap = userSkills & jobSkills
-                if overlap:
-                    recommendations.append({
-                        'job': job,
-                        'score': round(len(overlap) / len(jobSkills) * 100),
-                        'matched': [s.name for s in job.skills.all() if s.id in overlap],
-                    })
+            jobSkills = {s.pk for s in job.skills.all()}
+            overlap = userSkills & jobSkills
+            if overlap:
+                recommendations.append({
+                    'job': job,
+                    'score': round(len(overlap) / len(jobSkills) * 100),
+                    'matched': [s.name for s in job.skills.all() if s.id in overlap],
+                })
 
         recommendations.sort(key=lambda r: r['score'], reverse=True)
 
@@ -81,3 +88,12 @@ def recCands(request):
     
 
     return render(request, "recommendations/recCands.html", {'recs': recommendations})
+
+@login_required
+@require_POST
+def skip(request, id):
+    skipped = request.session.get('skipped', [])
+    if id not in skipped:
+        skipped.append(id)
+        request.session['skipped'] = skipped
+    return JsonResponse({'status': 'ok'})
