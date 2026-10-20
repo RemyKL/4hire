@@ -1,57 +1,65 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
 {% block title %}People | 4Hire{% endblock %}
+{% block page_class %}jobs-page page--narrow{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+{% endblock %}
 
 {% block content %}
-<section>
+<section class="jobs-heading">
+  <p class="eyebrow">The 4Hire Community</p>
   <h1>People</h1>
   {% if is_recruiter %}
-    <p>Browse recruiters and job seeker profiles that allow recruiter access.</p>
+    <p class="text-muted">Browse recruiters and job seeker profiles that allow recruiter access.</p>
   {% else %}
-    <p>Browse other people, including Job Seekers and Recruiters.</p>
-  {% endif %}
-
-  {% if people %}
-    <ul>
-      {% for person in people %}
-        <li>
-          <h2>
-            {% if person.account_role.role == "recruiter" and person.recruiter_profile %}
-              <a href="{% url 'accounts.public_profile' person.id %}">
-                {{ person.username }}
-              </a>
-            {% elif person.account_role.role != "recruiter" and person.jobseekerprofile %}
-              <a href="{% url 'accounts.public_profile' person.id %}">
-                {{ person.username }}
-              </a>
-            {% else %}
-              {{ person.username }}
-            {% endif %}
-          </h2>
-          {% if person.account_role.role == "recruiter" %}
-            <p>Recruiter</p>
-            {% if person.recruiter_profile.company %}
-              <p>{{ person.recruiter_profile.company }}</p>
-            {% elif person.recruiter_profile %}
-              <p>No recruiter profile details listed.</p>
-            {% else %}
-              <p>No profile listed.</p>
-            {% endif %}
-          {% else %}
-            <p>Job Seeker</p>
-            {% if person.jobseekerprofile.headline %}
-              <p>{{ person.jobseekerprofile.headline }}</p>
-            {% elif person.jobseekerprofile %}
-              <p>No headline listed.</p>
-            {% else %}
-              <p>No profile listed.</p>
-            {% endif %}
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>No other people are available yet.</p>
+    <p class="text-muted">Browse other people, including Job Seekers and Recruiters.</p>
   {% endif %}
 </section>
+
+<div class="job-list">
+  {% for person in people %}
+    <article class="job-card" aria-labelledby="person-{{ person.id }}">
+      <div class="job-card-heading">
+        <span class="company-initial" aria-hidden="true">{{ person.username|first|upper }}</span>
+        <div>
+          <h2 id="person-{{ person.id }}">{{ person.username }}</h2>
+          <p class="job-company">{% if person.account_role.role == "recruiter" %}Recruiter{% else %}Job Seeker{% endif %}</p>
+        </div>
+      </div>
+      <p class="job-description">
+        {% if person.account_role.role == "recruiter" %}
+          {% if person.recruiter_profile.company %}
+            {{ person.recruiter_profile.company }}
+          {% elif person.recruiter_profile %}
+            No recruiter profile details listed.
+          {% else %}
+            No profile listed.
+          {% endif %}
+        {% else %}
+          {% if person.jobseekerprofile.headline %}
+            {{ person.jobseekerprofile.headline }}
+          {% elif person.jobseekerprofile %}
+            No headline listed.
+          {% else %}
+            No profile listed.
+          {% endif %}
+        {% endif %}
+      </p>
+      {% if person.account_role.role == "recruiter" and person.recruiter_profile or person.account_role.role != "recruiter" and person.jobseekerprofile %}
+        <div class="job-footer">
+          <a class="button button-raised" href="{% url 'accounts.public_profile' person.id %}">View Profile<span class="visually-hidden"> for {{ person.username }}</span></a>
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}
+    <div class="empty-state" role="status">
+      <h2>No Other People Yet</h2>
+      <p class="text-muted">Check back as more people join 4Hire.</p>
+    </div>
+  {% endfor %}
+</div>
 {% endblock %}

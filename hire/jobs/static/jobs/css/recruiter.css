@@ -88,6 +88,40 @@
   justify-content: flex-end;
   padding-bottom: 24px;
 }
+.profile-list {
+  list-style: square;
+  margin: 20px 0 0;
+  padding: 0 0 0 20px;
+}
+.profile-item {
+  padding: 0 0 20px;
+}
+.profile-item > .button {
+  margin-top: 12px;
+}
+.profile-project {
+  padding: 20px 0;
+}
+.profile-project + .profile-project {
+  border-top: 1px solid var(--color-border);
+}
+.profile-project + .button {
+  margin-top: 16px;
+}
+.profile-item-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-item h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.profile-item p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--color-muted);
+  white-space: pre-line;
+}
 .job-delete {
   border-top: 1px solid var(--color-border);
   margin-top: 24px;

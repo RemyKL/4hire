@@ -46,39 +46,13 @@ def signup(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             role = form.cleaned_data["role"]
-            coordinates = None
-            if role == UserRole.Role.JOB_SEEKER:
-                try:
-                    coordinates = geocode_location(
-                        form.cleaned_data["city"],
-                        form.cleaned_data["region"],
-                        form.cleaned_data["country"],
-                        form.cleaned_data["zip_code"],
-                        address=form.cleaned_data["address"],
-                    )
-                except GeocodingError as error:
-                    form.add_error("address", str(error))
-
-            if not form.errors:
-                with transaction.atomic():
-                    user = form.save()
-                    UserRole.objects.create(user=user, role=role)
-                    if role == UserRole.Role.JOB_SEEKER:
-                        JobSeekerProfile.objects.create(
-                            user=user,
-                            headline=form.cleaned_data["headline"],
-                            education=form.cleaned_data["education"],
-                            work_experience=form.cleaned_data["work_experience"],
-                            address=form.cleaned_data["address"],
-                            city=form.cleaned_data["city"],
-                            zip_code=form.cleaned_data["zip_code"],
-                            region=form.cleaned_data["region"],
-                            country=form.cleaned_data["country"],
-                            latitude=coordinates[0],
-                            longitude=coordinates[1],
-                        )
-                auth_login(request, user)
-                return redirect("accounts.profile")
+            with transaction.atomic():
+                user = form.save()
+                UserRole.objects.create(user=user, role=role)
+                if role == UserRole.Role.JOB_SEEKER:
+                    JobSeekerProfile.objects.create(user=user)
+            auth_login(request, user)
+            return redirect("accounts.profile")
     elif request.method == "GET":
         form = SignUpForm()
 

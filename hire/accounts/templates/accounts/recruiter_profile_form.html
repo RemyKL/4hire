@@ -1,51 +1,47 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
 {% block title %}Recruiter Profile | 4Hire{% endblock %}
+{% block page_class %}jobs-page page--narrow{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+{% endblock %}
 
 {% block content %}
-<section>
-  <p>Recruiter profile</p>
-  <h1>Tell people about you</h1>
-  <p>Add information about your company and recruiting work.</p>
-
-  <form method="post">
-    {% csrf_token %}
-    <div class="form-section">
-      <h2>Professional Information</h2>
-      <div class="field">
-        {{ form.company.errors }}
-        {{ form.company.label_tag }}
-        {{ form.company }}
-      </div>
-      <div class="field">
-        {{ form.job_title.errors }}
-        {{ form.job_title.label_tag }}
-        {{ form.job_title }}
-      </div>
-    </div>
-
-    <div class="form-section">
-      <h2>Company Details</h2>
-      <div class="field">
-        {{ form.company_website.errors }}
-        {{ form.company_website.label_tag }}
-        {{ form.company_website }}
-      </div>
-      <div class="field">
-        {{ form.about.errors }}
-        {{ form.about.label_tag }}
-        {{ form.about }}
-      </div>
-    </div>
-
-    <div class="form-section">
-      <h2>Contact email</h2>
-      <p>{{ user.email|default:'No email saved.' }}</p>
-      <p>Candidates you email through 4hire reply to this address.</p>
-      <a href="{% url 'accounts.contact_email' %}">{% if user.email %}Change{% else %}Add{% endif %} contact email</a>
-      <small>Save other profile changes before leaving this page.</small>
-    </div>
-    <button class="button" type="submit">Save Profile</button>
-  </form>
+<section class="jobs-heading">
+  <p class="eyebrow">Recruiter Profile</p>
+  <h1>Tell People About You</h1>
+  <p class="text-muted">Add information about your company and recruiting work.</p>
 </section>
+
+<form method="post" class="job-editor">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <fieldset class="editor-section">
+    <legend>Professional Information</legend>
+    <div class="editor-pair">
+      {% include "jobs/_form_field.html" with field=form.company %}
+      {% include "jobs/_form_field.html" with field=form.job_title %}
+    </div>
+  </fieldset>
+
+  <fieldset class="editor-section">
+    <legend>Company Details</legend>
+    {% include "jobs/_form_field.html" with field=form.company_website %}
+    {% include "jobs/_form_field.html" with field=form.about %}
+  </fieldset>
+
+  <fieldset class="editor-section">
+    <legend>Contact Email</legend>
+    <p>{{ user.email|default:'No email saved.' }}</p>
+    <p class="text-muted editor-hint">Candidates you email through 4hire reply to this address.</p>
+    <a class="button button-raised" href="{% url 'accounts.contact_email' %}">{% if user.email %}Change{% else %}Add{% endif %} Contact Email</a>
+    <p class="text-muted editor-hint">Save other profile changes before leaving this page.</p>
+  </fieldset>
+  <div class="editor-actions">
+    <button class="button-primary" type="submit">Save Profile</button>
+  </div>
+</form>
 {% endblock %}
