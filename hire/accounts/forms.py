@@ -20,27 +20,11 @@ def clean_https_link(value):
 
 class SignUpForm(UserCreationForm):
     role = forms.ChoiceField(
-        label="Account type",
+        label="Account Type",
         choices=UserRole.Role.choices,
         widget=forms.RadioSelect,
     )
-    headline = forms.CharField(
-        max_length=200, required=False,
-        label="Headline (job seekers)"
-    )
-    education = forms.CharField(
-        widget=forms.Textarea(attrs={"rows": 3}), required=False,
-        label="Education (job seekers)"
-        )
-    work_experience = forms.CharField(
-        widget=forms.Textarea(attrs={"rows": 4}), required=False,
-        label="Work experience (job seekers)"
-        )
-    address = forms.CharField(max_length=255, required=False, label="Address (job seekers)")
-    city = forms.CharField(max_length=100, required=False, label="City (job seekers)")
-    zip_code = forms.CharField(max_length=10, required=False, label="ZIP code (job seekers)")
-    region = forms.CharField(max_length=100, required=False, label="Region (job seekers)")
-    country = forms.CharField(max_length=100, required=False, label="Country (job seekers)")
+
     class Meta:
         model = UserCreationForm.Meta.model
         fields = ("username", "email", "password1", "password2")
@@ -51,14 +35,7 @@ class SignUpForm(UserCreationForm):
         for field in self.fields.values():
             field.help_text = ""
         self.fields["email"].required = True
-
-    def clean(self):
-        cleaned_data = super().clean()
-        if cleaned_data.get("role") == UserRole.Role.JOB_SEEKER:
-            for name in ("address", "city", "zip_code", "region", "country"):
-                if name not in self.errors and not cleaned_data.get(name):
-                    self.add_error(name, "Job seekers must fill this in.")
-        return cleaned_data
+        self.fields["password2"].label = "Password Confirmation"
 
 
 class ContactEmailForm(forms.ModelForm):
@@ -66,7 +43,7 @@ class ContactEmailForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("email",)
-        labels = {"email": "Email address"}
+        labels = {"email": "Email Address"}
 
 
 class JobSeekerProfileForm(forms.ModelForm):
@@ -96,7 +73,10 @@ class JobSeekerProfileForm(forms.ModelForm):
             "skills": "List your skills.",
         }
         labels = {
-            "zip_code": "ZIP code",
+            "work_experience": "Work Experience",
+            "zip_code": "ZIP Code",
+            "commute_radius_miles": "Preferred Commute Radius (Miles)",
+            "visible_to_recruiters": "Allow Recruiters To View My Profile",
         }
 
     def __init__(self, *args, **kwargs):
@@ -121,6 +101,10 @@ class RecruiterProfileForm(forms.ModelForm):
         fields = ["company", "job_title", "company_website", "about"]
         widgets = {
             "about": forms.Textarea(attrs={"rows": 6}),
+        }
+        labels = {
+            "job_title": "Job Title",
+            "company_website": "Company Website",
         }
 
 class CandidateSearchForm(forms.Form):

@@ -8,11 +8,11 @@
 {% endblock %}
 {% block content %}
 <section class="jobs-heading recruiter-heading">
-    <div><p class="eyebrow">Your hiring workspace</p><h1>My jobs</h1>
+    <div><p class="eyebrow">Your Hiring Workspace</p><h1>My Jobs</h1>
     <p class="text-muted">Manage your listings and find your next great hire.</p></div>
     <a class="button button-primary" href="{% url 'jobs.post_job' %}">+ Post a job</a>
 </section>
-<div class="results-toolbar"><h2 class="recruiter-section-title">Job listings</h2><p>{{ jobs|length }} job{{ jobs|length|pluralize }} posted</p></div>
+<div class="results-toolbar"><h2 class="recruiter-section-title">Job Listings</h2><p>{{ jobs|length }} job{{ jobs|length|pluralize }} posted</p></div>
 <div class="job-list">
 {% for job in jobs %}
     <article class="job-card" aria-labelledby="job-title-{{ job.id }}">
@@ -36,15 +36,15 @@
             </div>
         </div>
         <div class="recruiter-links">
-            <a href="{% url 'applications.job_applications' job.id %}?view=map">Applicant map</a>
-            <a href="{% url 'applications.pipeline' job.id %}">Pipeline</a>
+            <a class="button button-raised" href="{% url 'applications.job_applications' job.id %}?view=map">Applicant Map</a>
+            <a class="button button-raised" href="{% url 'applications.pipeline' job.id %}">Pipeline</a>
         </div>
         <details class="job-details"><summary>View job details</summary><p>{{ job.description }}</p>
             {% if not job.remote %}<p>Office: {% if job.address %}{{ job.address }},{% endif %} {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}</p>{% endif %}
         </details>
     </article>
 {% empty %}
-    <div class="empty-state" role="status"><h2>Your next hire starts here.</h2><p class="text-muted">You haven’t posted any jobs yet.</p><a class="button button-primary" href="{% url 'jobs.post_job' %}">Post your first job</a></div>
+    <div class="empty-state" role="status"><h2>Your Next Hire Starts Here</h2><p class="text-muted">You haven’t posted any jobs yet.</p><a class="button button-primary" href="{% url 'jobs.post_job' %}">Post your first job</a></div>
 {% endfor %}
 </div>
 {% endblock %}

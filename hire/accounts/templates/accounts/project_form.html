@@ -1,13 +1,33 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
-{% block title %}Add a Project | 4Hire{% endblock %}
+{% block title %}Add A Project | 4Hire{% endblock %}
+{% block page_class %}jobs-page page--narrow{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+{% endblock %}
 
 {% block content %}
-  <h1>Add a Project</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Add Project</button>
-  </form>
-  <a href="{% url 'accounts.profile' %}">Cancel</a>
+<section class="jobs-heading">
+  <p class="eyebrow">Job Seeker Profile</p>
+  <h1>Add A Project</h1>
+  <p class="text-muted">Add a project to showcase your work.</p>
+</section>
+
+<form method="post" class="job-editor">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <fieldset class="editor-section">
+    <legend>Project Details</legend>
+    {% include "jobs/_form_field.html" with field=form.name %}
+    {% include "jobs/_form_field.html" with field=form.description %}
+    {% include "jobs/_form_field.html" with field=form.link %}
+  </fieldset>
+  <div class="editor-actions">
+    <a class="button button-raised" href="{% url 'accounts.profile' %}">Cancel</a>
+    <button class="button-primary" type="submit">Add Project</button>
+  </div>
+</form>
 {% endblock %}

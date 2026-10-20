@@ -1,28 +1,37 @@
-<p>{{ mapped_count }} applicant{{ mapped_count|pluralize }} mapped across {{ map_cities|length }} cit{{ map_cities|length|pluralize:"y,ies" }}.</p>
+<section class="job-card" aria-labelledby="applicant-map-heading">
+<div class="results-toolbar">
+  <h2 id="applicant-map-heading">Applicants By City</h2>
+  <p>{{ mapped_count }} applicant{{ mapped_count|pluralize }} mapped across {{ map_cities|length }} cit{{ map_cities|length|pluralize:"y,ies" }}.</p>
+</div>
 {% if unmapped_count %}
-<p>{{ unmapped_count }} applicant{{ unmapped_count|pluralize }} cannot be mapped because their location is incomplete. You can still view them in the applications list.</p>
+<p class="notice" role="status">{{ unmapped_count }} applicant{{ unmapped_count|pluralize }} cannot be mapped because their location is incomplete. You can still view them in the applications list.</p>
 {% endif %}
 
 {% if map_cities %}
-<p>Each pin shows the number of applicants in that city, positioned at their average saved location.</p>
+<p class="text-muted editor-hint">Each pin shows the number of applicants in that city, positioned at their average saved location.</p>
 {{ map_cities|json_script:"applicant-cities-data" }}
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-alpha.1/dist/leaflet.css"
       integrity="sha256-P+hWJNlpL+GBSRYC7cdsDbQH91URmpDeOzLp7DbFRtE=" crossorigin="">
 <style>
+  #applicant-map {
+    width: 100%;
+    height: clamp(320px, 60vh, 500px);
+    border: 1px solid var(--color-border);
+  }
   .applicant-city-marker {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid white;
-    border-radius: 50%;
-    background: #2459a6;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-accent);
     color: white;
     font-weight: bold;
-    box-shadow: 0 1px 4px #555;
+    box-shadow: var(--shadow-action);
   }
 </style>
-<div id="applicant-map" style="height: 500px;" aria-label="Applicants by city"></div>
+<div id="applicant-map" aria-label="Applicants By City"></div>
 
 <script type="importmap">
 {
@@ -69,5 +78,9 @@
   });
 </script>
 {% else %}
-<p>No applicant locations to show yet.</p>
+<div class="empty-state" role="status">
+  <h3>No Applicant Locations Yet</h3>
+  <p class="text-muted">No applicant locations to show yet.</p>
+</div>
 {% endif %}
+</section>
