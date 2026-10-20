@@ -1,7 +1,8 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 urlpatterns = [
-    path('', views.jobs_list, name='jobs.list'),
+    path('', RedirectView.as_view(pattern_name='home.index', query_string=True)),
     path('my-jobs/', views.my_jobs, name='jobs.my_jobs'),
     path('my-jobs/<int:job_id>/edit/', views.edit_job, name='jobs.edit_job'),
     path('post-job/', views.post_job, name='jobs.post_job'),

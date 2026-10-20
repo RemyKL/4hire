@@ -1,0 +1,21 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+<div class="export-container">
+    <h1>Export Data</h1>
+    <p>Select a dataset to download as a CSV file.</p>
+
+    <form method="get" action="{% url 'data:download' %}">
+        <label for="dataset">Dataset</label>
+
+        <select id="dataset" name="dataset" required>
+            <option value="jobs">Jobs</option>
+            <option value="applications">Applications</option>
+            <option value="users">Users</option>
+            <option value="reports">Reports</option>
+        </select>
+
+        <button type="submit">Download CSV</button>
+    </form>
+</div>
+{% endblock %}

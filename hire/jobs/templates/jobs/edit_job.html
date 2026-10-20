@@ -1,53 +1,25 @@
 {% extends "accounts/base.html" %}
-
 {% load static %}
-{% block title %}Edit Job | 4Hire{% endblock %}
-
+{% block title %}Edit job | 4Hire{% endblock %}
+{% block page_class %}jobs-page job-editor-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
+{% endblock %}
 {% block content %}
-    <h1>Edit {{ job.title }}</h1>
-    <p>Location fields are required for on-site jobs and optional for remote jobs.</p>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% for field in form %}
-        {% if field.name != "skills" %}
-        <div>
-            {{ field.errors }}
-            {{ field.label_tag }}
-            {{ field }}
-            </div>
-        {% endif %}
-        {% endfor %}
-
-        {{ form.skills.errors }}
-
-        <label for="skill-search">Skills</label>
-        <input id="skill-search" type="search" placeholder="Search skills" autocomplete="off" data-search-url="{% url 'skills.search' %}" data-create-url="{% url 'skills.create' %}">
-        <div id="skill-results"></div>
-        <div id="selected-skills">
-            {% for skill in selected_skills %}
-                <span data-skill-id="{{ skill.id }}">
-                    {{ skill.name }}
-                    <button type="button" class="remove-skill">x</button>
-
-                    <input type="hidden" name="skills" value="{{ skill.id }}">
-                </span>
-            {% endfor %}
-        </div>
-
-        <button type="submit">Save changes</button>
-    </form>
-    
-
-    <a href="{% url 'jobs.my_jobs' %}">Cancel</a>
-
+<section class="jobs-heading recruiter-heading">
+    <div><p class="eyebrow">Manage your listing</p>
+    <h1>Edit job</h1><p class="text-muted">{{ job.title }} · {{ job.company }}</p></div>
+    <a href="{% url 'jobs.my_jobs' %}">Back to my jobs</a>
+</section>
+{% include "jobs/_job_form.html" %}
+<section class="job-delete" aria-labelledby="delete-heading">
+    <div><h2 id="delete-heading">Delete this job</h2><p class="text-muted">Permanently remove this listing.</p></div>
     <form method="post" action="{% url 'jobs.delete_job' job.id %}">
-    {% csrf_token %}
-    <button type="submit">Delete job</button>
+        {% csrf_token %}<button class="button-danger button-raised" type="submit">Delete job</button>
     </form>
-
-    <script src="{% static 'js/skill-picker.js' %}" defer></script>
-    <script src="{% static 'jobs/js/job-location.js' %}" defer></script>
+</section>
+<script src="{% static 'js/skill-picker.js' %}" defer></script>
+<script src="{% static 'jobs/js/job-location.js' %}" defer></script>
 {% include "accounts/_location_autocomplete.html" %}
 {% endblock %}

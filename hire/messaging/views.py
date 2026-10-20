@@ -103,7 +103,9 @@ def email_candidate(request, user_id):
                                  reply_to=[recruiter.email])
             try:
                 email.send()
-            except Exception:
+            except Exception as error:
+                # Show the real reason (bad app password, no internet, ...) in the runserver console.
+                print('Email to ' + candidate.username + ' failed:', error)
                 messages.error(request, 'The email could not be sent. Please try again later.')
                 return render(request, 'messaging/email_form.html', {
                     'form': form,
