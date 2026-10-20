@@ -98,11 +98,25 @@
     <div class="form-section">
       <h2>Links</h2>
       <div class="field">
-        {{ form.links.errors }}
-        {{ form.links.label_tag }}
-        {{ form.links }}
-        <small>{{ form.links.help_text }}</small>
+        {{ link_form.link.errors }}
+        {{ link_form.link.label_tag }}
+        {{ link_form.link }}
+        <small>{{ link_form.link.help_text }}</small>
       </div>
+      <button type="submit" form="add-profile-link">Add link</button>
+      <small>Save other profile changes before adding or deleting links.</small>
+      <ul>
+        {% for link in profile_links %}
+          {% if link %}
+            <li>
+              {% include "accounts/_links.html" with links=link %}
+              <button type="submit" form="delete-profile-link-{{ forloop.counter0 }}">Delete link</button>
+            </li>
+          {% endif %}
+        {% empty %}
+          <li>No links listed.</li>
+        {% endfor %}
+      </ul>
     </div>
 
     <div>
@@ -114,8 +128,9 @@
         <h3>{{ project.name }}</h3>
         <p>{{ project.description }}</p>
         {% if project.link %}
-          <p><a href="{{ project.link }}" target="_blank">{{ project.link }}</a></p>
+          <p>{% include "accounts/_links.html" with links=project.link %}</p>
         {% endif %}
+        <button type="submit" form="delete-project-{{ project.pk }}">Delete project</button>
       </div>
       {% if not forloop.last %} <hr> {% endif %}
       {% empty %}
@@ -145,6 +160,25 @@
 
     <button class="button" type="submit">Save Profile</button>
   </form>
+  <form id="add-profile-link" method="post" action="{% url 'accounts.profile' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_link">
+  </form>
+  {% for link in profile_links %}
+    <form id="delete-profile-link-{{ forloop.counter0 }}" method="post"
+          action="{% url 'accounts.delete_profile_link' %}">
+      {% csrf_token %}
+      <input type="hidden" name="link" value="{{ link }}">
+    </form>
+  {% endfor %}
+  {% for project in projects %}
+    <form id="delete-project-{{ project.pk }}" method="post"
+          action="{% url 'accounts.delete_project' project.pk %}"
+          onsubmit="return confirm('Delete this project? Unsaved profile changes will be lost.');">
+      {% csrf_token %}
+    </form>
+  {% endfor %}
 </section>
-<script src="{% static 'jobs/skill-picker.js' %}" defer></script>
+<script src="{% static 'js/skill-picker.js' %}" defer></script>
+{% include "accounts/_location_autocomplete.html" %}
 {% endblock %}

@@ -3,5 +3,6 @@ __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
+hire/staticfiles/
 *.sqlite3
 *.sqlite3-journal

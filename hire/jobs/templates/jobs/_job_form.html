@@ -1,0 +1,42 @@
+<form method="post" class="job-editor">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <fieldset class="editor-section">
+        <legend>Job details</legend>
+        <p class="eyebrow">01 / The role</p>
+        <div class="editor-pair">{% include "jobs/_form_field.html" with field=form.title %}{% include "jobs/_form_field.html" with field=form.company %}</div>
+        {% include "jobs/_form_field.html" with field=form.description %}
+        <div class="field">
+            <label for="skill-search">Skills</label>
+            {{ form.skills.errors }}
+            <input id="skill-search" type="search" placeholder="Search and add skills" autocomplete="off" data-search-url="{% url 'skills.search' %}" data-create-url="{% url 'skills.create' %}">
+            <div id="skill-results" aria-live="polite"></div>
+            <div id="selected-skills">
+                {% for skill in selected_skills %}
+                <span data-skill-id="{{ skill.id }}">{{ skill.name }}
+                    <button type="button" class="remove-skill" aria-label="Remove {{ skill.name }}">×</button>
+                    <input type="hidden" name="skills" value="{{ skill.id }}">
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </fieldset>
+    <fieldset class="editor-section">
+        <legend>Location</legend>
+        <p class="eyebrow">02 / Where they’ll work</p>
+        <div class="checkbox-field">{{ form.remote }}{{ form.remote.label_tag }}{{ form.remote.errors }}</div>
+        <p class="text-muted editor-hint">Location fields are required for on-site jobs and optional for remote jobs.</p>
+        {% include "jobs/_form_field.html" with field=form.address %}
+        <div class="editor-pair">{% include "jobs/_form_field.html" with field=form.city %}{% include "jobs/_form_field.html" with field=form.region %}{% include "jobs/_form_field.html" with field=form.zip_code %}{% include "jobs/_form_field.html" with field=form.country %}</div>
+    </fieldset>
+    <fieldset class="editor-section">
+        <legend>Compensation & eligibility</legend>
+        <p class="eyebrow">03 / What you offer</p>
+        <div class="editor-pair">{% include "jobs/_form_field.html" with field=form.salary_minimum %}{% include "jobs/_form_field.html" with field=form.salary_maximum %}</div>
+        <div class="checkbox-field">{{ form.visa_sponsorship }}{{ form.visa_sponsorship.label_tag }}{{ form.visa_sponsorship.errors }}</div>
+    </fieldset>
+    <div class="editor-actions">
+        <a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Cancel</a>
+        <button class="button-primary" type="submit">{% if job %}Save changes{% else %}Post job{% endif %}</button>
+    </div>
+</form>

@@ -17,10 +17,24 @@
  }
  </script>
 
+ {% if distance_filter_active %}
+    {{ distance_filter_latitude|json_script:"filter-latitude" }}
+    {{ distance_filter_longitude|json_script:"filter-longitude" }}
+{% endif %}
  <script type="module">
     
     import {LeafletMap, TileLayer, Marker, Circle, Polygon, Popup} from 'leaflet';
-    const map = new LeafletMap('map').setView([51.505, -0.09], 13);
+    const latitudeData = document.getElementById('filter-latitude');
+    const longitudeData = document.getElementById('filter-longitude');
+
+    const initialCenter = latitudeData && longitudeData
+        ? [
+            JSON.parse(latitudeData.textContent),
+            JSON.parse(longitudeData.textContent)
+          ]
+        : [51.505, -0.09];
+
+    const map = new LeafletMap('map').setView(initialCenter, 13);
 
     new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,

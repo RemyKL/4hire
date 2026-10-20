@@ -1,0 +1,12 @@
+{% for link in links.splitlines %}
+  {% if link %}
+    {% if link|lower|slice:":8" == "https://" %}
+      <a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ link }}</a>
+    {% else %}
+      {{ link }}
+    {% endif %}
+    {% if not forloop.last %}<br>{% endif %}
+  {% endif %}
+{% empty %}
+  No links listed.
+{% endfor %}

@@ -1,46 +1,19 @@
 {% extends "accounts/base.html" %}
-
 {% load static %}
-{% block title %}Post Job | 4Hire{% endblock %}
-
+{% block title %}Post a job | 4Hire{% endblock %}
+{% block page_class %}jobs-page job-editor-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
+{% endblock %}
 {% block content %}
-    <h1>Post Job</h1>
-    <p>Location fields are required for on-site jobs and optional for remote jobs.</p>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% for field in form %}
-        {% if field.name != "skills" %}
-        <div>
-            {{ field.errors }}
-            {{ field.label_tag }}
-            {{ field }}
-            </div>
-        {% endif %}
-        {% endfor %}
-
-        {{ form.skills.errors }}
-
-        <label for="skill-search">Skills</label>
-        <input id="skill-search" type="search" placeholder="Search skills" autocomplete="off" data-search-url="{% url 'skills.search' %}" data-create-url="{% url 'skills.create' %}">
-        <div id="skill-results"></div>
-        <div id="selected-skills">
-            {% for skill in selected_skills %}
-                <span data-skill-id="{{ skill.id }}">
-                    {{ skill.name }}
-                    <button type="button" class="remove-skill">x</button>
-
-                    <input type="hidden" name="skills" value="{{ skill.id }}">
-                </span>
-            {% endfor %}
-        </div>
-
-        <button type="submit">Post Job</button>
-    </form>
-
-    <a href="{% url 'jobs.my_jobs' %}">Cancel</a>
-
-    <script src="{% static 'jobs/skill-adder.js' %}" defer></script>
-    <script src="{% static 'jobs/job-location.js' %}" defer></script>
+<section class="jobs-heading recruiter-heading">
+    <div><p class="eyebrow">Grow your team</p>
+    <h1>Post a job</h1><p class="text-muted">Give great candidates a clear picture of the role.</p></div>
+    <a href="{% url 'jobs.my_jobs' %}">Back to my jobs</a>
+</section>
+{% include "jobs/_job_form.html" %}
+<script src="{% static 'js/skill-picker.js' %}" defer></script>
+<script src="{% static 'jobs/js/job-location.js' %}" defer></script>
+{% include "accounts/_location_autocomplete.html" %}
 {% endblock %}

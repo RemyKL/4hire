@@ -1,53 +1,18 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}4Hire{% endblock %}</title>
-  <style>
-    .navbar,
-    .nav-links {
-      align-items: center;
-      display: flex;
-    }
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_css %}{% endblock %}
 
-    .navbar {
-      justify-content: space-between;
-      padding: 1rem 0;
-      border-bottom: 1px solid;
-    }
-
-    .nav-links {
-      gap: 1rem;
-      
-    }
-
-    .nav-links form {
-      margin: 0;
-    }
-
-    main {
-      margin: 2rem auto;
-      max-width: 720px;
-    }
-
-    .form-section {
-      margin-bottom: 2rem;
-    }
-
-    .field,
-    form p {
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 1rem;
-    }
-  </style>
 </head>
 <body>
   <header>
     <nav class="navbar" aria-label="Primary navigation">
-      <a href="{% url 'home.index' %}">4Hire</a>
-      <a href="{% url 'jobs.list' %}">Jobs</a>
+      <a class="brand" href="{% url 'home.index' %}"><span>4</span>Hire</a>
 
       <div class="nav-links">
         {% if user.is_authenticated and user.is_active and user.is_staff %}
@@ -57,6 +22,7 @@
           {% if user.is_authenticated and user.account_role.role == "recruiter" %}
             <a href="{% url 'jobs.my_jobs' %}">My Jobs</a>
             <a href="{% url 'accounts.candidates' %}">Candidates</a>
+            <a href="{% url 'accounts.saved_searches' %}">Saved Searches{% if new_match_count %} ({{ new_match_count }} new){% endif %}</a>
           {% else %}
             <a href="{% url 'cart.index' %}">Cart</a>
             <a href="{% url 'applications.index' %}">Applications</a>
@@ -66,7 +32,7 @@
           <a href="{% url 'accounts.profile' %}">Profile</a>
           <form method="post" action="{% url 'accounts.logout' %}">
             {% csrf_token %}
-            <button type="submit">Log Out</button>
+            <button class="button-raised" type="submit">Log Out</button>
           </form>
         {% else %}
           <a href="{% url 'accounts.signup' %}">Sign Up</a>
@@ -76,7 +42,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="page {% block page_class %}page--narrow{% endblock %}">
     {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
