@@ -1,19 +1,19 @@
 {% extends "accounts/base.html" %}
 {% load static %}
-{% block title %}Find jobs | 4Hire{% endblock %}
+{% block title %}Find Jobs | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=job-actions-2">
 {% endblock %}
 {% block content %}
     <section class="jobs-heading">
-        <p class="eyebrow">Your next chapter starts here</p>
-        <h1>Find work that fits you.</h1>
+        <p class="eyebrow">Your Next Chapter Starts Here</p>
+        <h1>Find Work That Fits You.</h1>
         <p class="text-muted">Explore opportunities, collect your favorites, and make your next move.</p>
     </section>
     <div class="jobs-search">
         <div class="field">
-            <label for="id_title">Job title</label>
+            <label for="id_title">Job Title</label>
             <input id="id_title"
                    name="title"
                    form="job-search"
@@ -32,7 +32,7 @@
                    maxlength="100">
             {{ form.city.errors }}
         </div>
-        <button class="button-primary" type="submit" form="job-search">Search jobs</button>
+        <button class="button-primary" type="submit" form="job-search">Search Jobs</button>
     </div>
     {% if commute_filter_active %}
         <p class="notice" role="status">Showing jobs within {{ commute_radius }} miles of your profile location.</p>
@@ -50,8 +50,8 @@
                aria-labelledby="filters-heading"
                data-has-errors="{% if form.errors or distance_filter_error %}true{% else %}false{% endif %}">
             <div class="filter-heading">
-                <h2 id="filters-heading">Your filters</h2>
-                <a href="{% url 'jobs.list' %}?view={{ use_map|yesno:'map,list' }}">Reset all</a>
+                <h2 id="filters-heading">Your Filters</h2>
+                <a class="button button-raised" href="{% url 'jobs.list' %}?view={{ use_map|yesno:'map,list' }}">Reset All</a>
             </div>
             <form method="get" id="job-search">
                 <input type="hidden"
@@ -110,11 +110,11 @@
                         </span>
                     {% endfor %}
                 </div>
-                <button class="button-primary filter-submit" type="submit">Apply filters</button>
+                <button class="button-primary filter-submit" type="submit">Apply Filters</button>
             </form>
             {% if use_map %}
                 <hr>
-                <label for="distance-filter">Distance Filter (miles)</label>
+                <label for="distance-filter">Distance Filter (Miles)</label>
                 <input id="distance-filter"
                        type="number"
                        min="1"
@@ -122,7 +122,7 @@
                        placeholder="Enter distance in miles"
                        value="{{ distance_filter_value }}">
                 {% if distance_filter_error %}<p role="alert">{{ distance_filter_error }}</p>{% endif %}
-                <button id="apply-distance-filter">Apply Distance Filter</button>
+                <button class="button-primary filter-submit" id="apply-distance-filter">Apply Distance Filter</button>
                 <p id="location-error" role="alert"></p>
             {% endif %}
         </aside>
@@ -163,6 +163,6 @@
     <script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>
     <script src="{% static 'jobs/js/job-filters.js' %}" defer></script>
     {% if use_map %}
-        <script src="{% static 'jobs/js/job-distance-filter.js' %}" defer></script>
+        <script src="{% static 'jobs/js/job-distance-filter.js' %}?v=title-case-1" defer></script>
     {% endif %}
 {% endblock %}

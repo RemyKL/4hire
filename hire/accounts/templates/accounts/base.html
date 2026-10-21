@@ -23,7 +23,7 @@
             <a href="{% url 'jobs.my_jobs' %}">My Jobs</a>
             <a href="{% url 'accounts.candidates' %}">Candidates</a>
             <a href="{% url 'recommendations.recCands' %}">Recommendations</a>
-            <a href="{% url 'accounts.saved_searches' %}">Saved Searches{% if new_match_count %} ({{ new_match_count }} new){% endif %}</a>
+            <a href="{% url 'accounts.saved_searches' %}">Saved Searches{% if new_match_count %} ({{ new_match_count }} New){% endif %}</a>
           {% else %}
             <a href="{% url 'cart.index' %}">Cart</a>
             <a href="{% url 'applications.index' %}">Applications</a>

@@ -1,22 +1,22 @@
 {% extends "accounts/base.html" %}
 {% load static %}
-{% block title %}Edit job | 4Hire{% endblock %}
+{% block title %}Edit Job | 4Hire{% endblock %}
 {% block page_class %}jobs-page job-editor-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
 {% endblock %}
 {% block content %}
 <section class="jobs-heading recruiter-heading">
-    <div><p class="eyebrow">Manage your listing</p>
-    <h1>Edit job</h1><p class="text-muted">{{ job.title }} · {{ job.company }}</p></div>
-    <a href="{% url 'jobs.my_jobs' %}">Back to my jobs</a>
+    <div><p class="eyebrow">Manage Your Listing</p>
+    <h1>Edit Job</h1><p class="text-muted">{{ job.title }} · {{ job.company }}</p></div>
+    <a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Back To My Jobs</a>
 </section>
 {% include "jobs/_job_form.html" %}
 <section class="job-delete" aria-labelledby="delete-heading">
-    <div><h2 id="delete-heading">Delete this job</h2><p class="text-muted">Permanently remove this listing.</p></div>
+    <div><h2 id="delete-heading">Delete This Job</h2><p class="text-muted">Permanently remove this listing.</p></div>
     <form method="post" action="{% url 'jobs.delete_job' job.id %}">
-        {% csrf_token %}<button class="button-danger button-raised" type="submit">Delete job</button>
+        {% csrf_token %}<button class="button-danger button-raised" type="submit">Delete Job</button>
     </form>
 </section>
 <script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>

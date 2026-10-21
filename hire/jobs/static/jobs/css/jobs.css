@@ -4,7 +4,6 @@
 .eyebrow {
   font: 11px/1.5 monospace;
   letter-spacing: 1.5px;
-  text-transform: uppercase;
 }
 .jobs-heading h1 {
   font-size: clamp(30px, 4vw, 42px);
@@ -31,7 +30,6 @@
 }
 .jobs-search label {
   font-size: 11px;
-  text-transform: uppercase;
   letter-spacing: 1px;
 }
 .jobs-layout {
@@ -59,6 +57,11 @@
 }
 .filter-heading a {
   font-size: 12px;
+}
+.filter-heading .button {
+  padding: 6px 10px;
+  text-decoration: none;
+  white-space: nowrap;
 }
 .job-filters label {
   font-size: 12px;
@@ -153,6 +156,10 @@
 .job-footer form {
   margin: 0;
 }
+.job-footer a.button {
+  text-align: center;
+  text-decoration: none;
+}
 .job-details {
   margin-top: 16px;
   font-size: 13px;
@@ -166,8 +173,9 @@
 }
 .job-report {
   display: inline-block;
-  font-size: 12px;
-  color: var(--color-muted);
+  font-size: 13px;
+  color: var(--color-text);
+  text-decoration: none;
   margin-top: 16px;
 }
 .empty-state {

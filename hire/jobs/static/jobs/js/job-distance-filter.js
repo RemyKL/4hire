@@ -17,7 +17,7 @@ filterButton.addEventListener('click', () => {
     const urlParams = new URLSearchParams(window.location.search);
 
     filterButton.disabled = true;
-    filterButton.textContent = 'Getting location…';
+    filterButton.textContent = 'Getting Location…';
 
     navigator.geolocation.getCurrentPosition(
         (position) => {

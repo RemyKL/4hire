@@ -19,7 +19,7 @@
   }
 </style>
 <section>
-  <h1>Applicants for {{ job.title }}</h1>
+  <h1>Applicants For {{ job.title }}</h1>
   <p>{{ job.company }}</p>
   <hr>
 
@@ -62,7 +62,7 @@
         <dt>Education</dt>
         <dd>{{ profile.education|linebreaksbr|default:"No education listed." }}</dd>
 
-        <dt>Work experience</dt>
+        <dt>Work Experience</dt>
         <dd>{{ profile.work_experience|linebreaksbr|default:"No work experience listed." }}</dd>
 
         <dt>Links</dt>
@@ -93,6 +93,6 @@
     <p>No applications yet.</p>
   {% endfor %}
 
-  <p><a href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a></p>
+  <p><a href="{% url 'jobs.my_jobs' %}">Back To My Jobs</a></p>
 </section>
 {% endblock %}

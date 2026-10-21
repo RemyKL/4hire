@@ -3,7 +3,7 @@
 
 {% block title %}Recommended Candidates | 4Hire{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <style>
       .rec-job { margin-bottom: 44px; }
       .rec-job-header {
@@ -71,7 +71,7 @@
 
 {% block content %}
 <section class="jobs-heading">
-  <p class="eyebrow">Your talent pipeline</p>
+  <p class="eyebrow">Your Talent Pipeline</p>
   <h1>Recommended Candidates</h1>
   <p class="text-muted">Job seekers ranked by how many of each posting's required skills they have.</p>
 </section>
@@ -135,9 +135,9 @@
 </section>
 {% empty %}
 <div class="empty-state" role="status">
-  <h2>No jobs to match yet.</h2>
+  <h2>No Jobs To Match Yet.</h2>
   <p>Post a job with skills to see candidate matches.</p>
-  <a href="{% url 'jobs.my_jobs' %}">Go to My Jobs</a>
+  <a href="{% url 'jobs.my_jobs' %}">Go To My Jobs</a>
 </div>
 {% endfor %}
 {% endblock %}

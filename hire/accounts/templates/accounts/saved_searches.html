@@ -3,16 +3,16 @@
 {% block title %}Saved Searches | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
 {% endblock %}
 {% block content %}
 <section class="jobs-heading recruiter-heading">
-    <div><p class="eyebrow">Your hiring workspace</p><h1>Saved searches</h1>
+    <div><p class="eyebrow">Your Hiring Workspace</p><h1>Saved Searches</h1>
     <p class="text-muted">Return to your candidate searches and discover new matches.</p></div>
-    <a class="button button-raised" href="{% url 'accounts.candidates' %}">Find candidates</a>
+    <a class="button button-raised" href="{% url 'accounts.candidates' %}">Find Candidates</a>
 </section>
-<div class="results-toolbar"><h2 class="recruiter-section-title">Your searches</h2><p>{{ searches|length }} saved search{{ searches|length|pluralize:"es" }}</p></div>
+<div class="results-toolbar"><h2 class="recruiter-section-title">Your Searches</h2><p>{{ searches|length }} saved search{{ searches|length|pluralize:"es" }}</p></div>
 <div class="job-list">
     {% for item in searches %}
     <article class="job-card" aria-labelledby="search-title-{{ item.search.id }}">
@@ -32,15 +32,15 @@
         <div class="job-footer saved-search-footer">
             <p class="text-muted">New matches are candidates you haven’t seen in this search yet.</p>
             <div class="recruiter-actions">
-                <a class="button button-primary" href="{% url 'accounts.run_saved_search' item.search.id %}">Run search</a>
+                <a class="button button-primary" href="{% url 'accounts.run_saved_search' item.search.id %}">Run Search</a>
                 <form method="post" action="{% url 'accounts.delete_saved_search' item.search.id %}">
-                    {% csrf_token %}<button class="button-danger button-raised" type="submit" aria-label="Delete search {{ item.search.name }}">Delete</button>
+                    {% csrf_token %}<button class="button-danger button-raised" type="submit" aria-label="Delete Search {{ item.search.name }}">Delete</button>
                 </form>
             </div>
         </div>
     </article>
     {% empty %}
-    <div class="empty-state" role="status"><h2>No saved searches yet.</h2><p class="text-muted">Find candidates and save your filters to revisit them here.</p><a class="button button-primary" href="{% url 'accounts.candidates' %}">Find candidates</a></div>
+    <div class="empty-state" role="status"><h2>No Saved Searches Yet.</h2><p class="text-muted">Find candidates and save your filters to revisit them here.</p><a class="button button-primary" href="{% url 'accounts.candidates' %}">Find Candidates</a></div>
     {% endfor %}
 </div>
 {% endblock %}

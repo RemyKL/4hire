@@ -1,0 +1,54 @@
+/* Messaging pages build on the jobs and recruiter styles. */
+.unread-badge {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.conversation-unread {
+  border-left: 4px solid var(--color-accent);
+  padding-left: 21px;
+}
+.message-form {
+  padding-top: 24px;
+}
+.message-form .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 13px/1.5 Arial, Helvetica, sans-serif;
+}
+.message-form .editor-actions {
+  padding-bottom: 0;
+}
+.message-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.message {
+  max-width: 80%;
+  justify-self: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 14px 18px;
+  overflow-wrap: anywhere;
+}
+.message-mine {
+  justify-self: end;
+  background: #edf1ff;
+  box-shadow: var(--shadow-action);
+}
+.message-meta {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.message-body {
+  margin: 0;
+  font-size: 14px;
+}
+@media (max-width: 768px) {
+  .message {
+    max-width: 100%;
+  }
+}

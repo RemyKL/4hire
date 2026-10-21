@@ -6,14 +6,15 @@ class JobSearchForm(forms.Form):
     title = forms.CharField(required = False, max_length=255)
     company = forms.CharField(required = False, max_length=255)
 
-    salary_minimum = forms.DecimalField(required = False, min_value=0, max_digits=10, decimal_places=2)
-    salary_maximum = forms.DecimalField(required = False, min_value=0, max_digits=10, decimal_places=2)
+    salary_minimum = forms.DecimalField(label="Salary Minimum", required = False, min_value=0, max_digits=10, decimal_places=2)
+    salary_maximum = forms.DecimalField(label="Salary Maximum", required = False, min_value=0, max_digits=10, decimal_places=2)
 
     city = forms.CharField(required = False, max_length=100)
     region = forms.CharField(required = False, max_length=100)
     country = forms.CharField(required = False, max_length=100)
 
     work_type = forms.ChoiceField(
+        label="Work Type",
         required = False,
         choices = [
             ("", "Any"),
@@ -23,6 +24,7 @@ class JobSearchForm(forms.Form):
     )
 
     visa_sponsorship = forms.ChoiceField(
+        label="Visa Sponsorship",
         required = False,
         choices = [
             ("", "Any"),
@@ -72,7 +74,10 @@ class JobForm(forms.ModelForm):
             "skills": forms.MultipleHiddenInput(),
         }
         labels = {
-            "zip_code": "ZIP code",
+            "zip_code": "ZIP Code",
+            "salary_minimum": "Salary Minimum",
+            "salary_maximum": "Salary Maximum",
+            "visa_sponsorship": "Visa Sponsorship",
         }
 
     def clean(self):

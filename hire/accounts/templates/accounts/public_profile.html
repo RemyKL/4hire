@@ -1,104 +1,141 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
 {% block title %}{{ person.username }} | 4Hire{% endblock %}
+{% block page_class %}jobs-page page--narrow{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+  <style>
+    .public-profile-details {
+      display: grid;
+      grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
+      gap: 12px 20px;
+      margin: 20px 0 0;
+    }
+    .public-profile-details dt {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .public-profile-details dd {
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .public-profile-details .job-tags {
+      margin: 0;
+    }
+    @media (max-width: 600px) {
+      .public-profile-details {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .public-profile-details dd:not(:last-child) {
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+{% endblock %}
 
 {% block content %}
-<style>
-  dl {
-    display: grid;
-    grid-template-columns: max-content auto;
-    gap: 0.5rem 1rem;
-  }
-
-  dt {
-    font-weight: bold;
-  }
-
-  dd {
-    margin: 0;
-  }
-</style>
-<section>
-  <h1>{{ person.username }}</h1>
-  
+<section class="jobs-heading recruiter-heading">
+  <div>
+    <p class="eyebrow">{% if is_recruiter_profile %}Recruiter Profile{% else %}Job Seeker Profile{% endif %}</p>
+    <h1>{{ person.username }}</h1>
+  </div>
   {% if user.is_authenticated and user.id != person.id %}
-  <form method="get" action="{% url 'reports.report_user' person.id %}">
-    <button type="submit">Report User</button>
-  </form>
-{% endif %}
-
-  {% if is_recruiter_profile %}
-    <dl>
-      <dt>Role</dt>
-      <dd>Recruiter</dd>
-
-      {% if profile %}
-        <dt>Company</dt>
-        <dd>{{ profile.company }}</dd>
-
-        <dt>Job title</dt>
-        <dd>{{ profile.job_title }}</dd>
-
-        <dt>Company website</dt>
-        <dd>
-          {% if profile.company_website %}
-            <a href="{{ profile.company_website }}">{{ profile.company_website }}</a>
-          {% else %}
-            No company website listed.
-          {% endif %}
-        </dd>
-
-        <dt>About</dt>
-        <dd>{{ profile.about|linebreaksbr|default:"No information listed." }}</dd>
-      {% else %}
-        <dt>Profile</dt>
-        <dd>No recruiter profile listed.</dd>
-      {% endif %}
-    </dl>
-  {% else %}
-    <dl>
-      <dt>Role</dt>
-      <dd>Job Seeker</dd>
-
-      <dt>Headline</dt>
-      <dd>{{ profile.headline|default:"No headline listed." }}</dd>
-
-      <dt>Skills</dt>
-      {% for skill in profile.skills.all %}
-        {{ skill.name }}{% if not forloop.last %}, {% endif %}
-      {% empty %}
-        <dd>No skills listed.</dd>
-      {% endfor %}
-
-      <dt>Education</dt>
-      <dd>{{ profile.education|linebreaksbr }}</dd>
-
-      <dt>Work experience</dt>
-      <dd>{{ profile.work_experience|linebreaksbr }}</dd>
-
-      <dt>Links</dt>
-      <dd>
-        {% include "accounts/_links.html" with links=profile.links %}
-      </dd>
-
-      <dt>Projects</dt>
-      <dd>
-        {% for project in profile.projects.all %}
-          <strong>{{ project.name }}</strong><br>
-          {{ project.description }}<br>
-          {% if project.link %}
-            {% include "accounts/_links.html" with links=project.link %}<br>
-          {% endif %}
-        {% empty %}
-          No projects listed.
-        {% endfor %}
-      </dd>
-    </dl>
-    {% if user.account_role.role == 'recruiter' %}
-      <p><a href="{% url 'messaging:start' person.pk %}">Message {{ person.username }}</a>{% if person.email %} · <a href="{% url 'messaging:email' person.pk %}">Email {{ person.username }}</a>{% endif %}</p>
-    {% endif %}
+    <form method="get" action="{% url 'reports.report_user' person.id %}">
+      <button class="button button-raised button-danger" type="submit">Report User</button>
+    </form>
   {% endif %}
-
-  <p><a href="{% url 'accounts.people' %}">Back to People</a></p>
 </section>
+
+<div class="job-list">
+  {% if is_recruiter_profile %}
+    <section class="job-card" aria-labelledby="professional-information-heading">
+      <h2 id="professional-information-heading">Professional Information</h2>
+      {% if profile %}
+        <dl class="public-profile-details">
+          <dt>Company</dt>
+          <dd>{{ profile.company }}</dd>
+          <dt>Job Title</dt>
+          <dd>{{ profile.job_title }}</dd>
+          <dt>Company Website</dt>
+          <dd>
+            {% if profile.company_website %}
+              <a href="{{ profile.company_website }}">{{ profile.company_website }}</a>
+            {% else %}
+              No company website listed.
+            {% endif %}
+          </dd>
+          <dt>About</dt>
+          <dd>{{ profile.about|linebreaksbr|default:"No information listed." }}</dd>
+        </dl>
+      {% else %}
+        <p class="text-muted">No recruiter profile listed.</p>
+      {% endif %}
+    </section>
+  {% else %}
+    <section class="job-card" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <dl class="public-profile-details">
+        <dt>Headline</dt>
+        <dd>{{ profile.headline|default:"No headline listed." }}</dd>
+        <dt>Skills</dt>
+        <dd>
+          <div class="job-tags">
+            {% for skill in profile.skills.all %}
+              <span class="job-tag job-tag--skill">{{ skill.name }}</span>
+            {% empty %}
+              <span class="text-muted">No skills listed.</span>
+            {% endfor %}
+          </div>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="job-card" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Education And Experience</h2>
+      <dl class="public-profile-details">
+        <dt>Education</dt>
+        <dd>{{ profile.education|linebreaksbr|default:"No education listed." }}</dd>
+        <dt>Work Experience</dt>
+        <dd>{{ profile.work_experience|linebreaksbr|default:"No work experience listed." }}</dd>
+      </dl>
+    </section>
+
+    <section class="job-card" aria-labelledby="links-heading">
+      <h2 id="links-heading">Links</h2>
+      <ul class="profile-list">
+        {% for link in profile.links.splitlines %}
+          {% if link %}<li class="profile-item profile-item-content">{% include "accounts/_links.html" with links=link %}</li>{% endif %}
+        {% empty %}
+          <li class="text-muted">No links listed.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="job-card" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      {% for project in profile.projects.all %}
+        <article class="profile-item profile-project profile-item-content">
+          <h3>{{ project.name }}</h3>
+          <p>{{ project.description|linebreaksbr }}</p>
+          {% if project.link %}<div>{% include "accounts/_links.html" with links=project.link %}</div>{% endif %}
+        </article>
+      {% empty %}
+        <p class="text-muted">No projects listed.</p>
+      {% endfor %}
+    </section>
+  {% endif %}
+</div>
+
+<div class="editor-actions recruiter-links">
+  <a class="button button-raised" href="{% url 'accounts.people' %}">Back To People</a>
+  {% if not is_recruiter_profile and user.account_role.role == 'recruiter' %}
+    <a class="button button-primary" href="{% url 'messaging:start' person.pk %}">Message<span class="visually-hidden"> {{ person.username }}</span></a>
+    {% if person.email %}<a class="button button-raised" href="{% url 'messaging:email' person.pk %}">Email<span class="visually-hidden"> {{ person.username }}</span></a>{% endif %}
+  {% endif %}
+</div>
 {% endblock %}
