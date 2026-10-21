@@ -3,7 +3,7 @@
 {% block title %}Candidates | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
 {% endblock %}
 {% block content %}
@@ -55,5 +55,5 @@
         {% empty %}<div class="empty-state" role="status"><h2>No candidates found.</h2><p class="text-muted">Try fewer filters or check back as more people join.</p><a href="{% url 'accounts.candidates' %}">Clear filters</a></div>{% endfor %}</div>
     </section>
 </div>
-<script src="{% static 'js/skill-picker.js' %}" defer></script>
+<script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>
 {% endblock %}

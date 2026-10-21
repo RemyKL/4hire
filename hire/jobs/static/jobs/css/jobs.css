@@ -75,29 +75,6 @@
   width: 100%;
   margin-top: 16px;
 }
-#skill-search {
-  margin: 8px 0;
-}
-#skill-results,
-#selected-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0;
-}
-#skill-results button {
-  font-size: 12px;
-  padding: 5px 8px;
-}
-#selected-skills > span {
-  padding: 3px 6px;
-  border: 1px solid var(--color-border);
-  font-size: 12px;
-}
-#selected-skills button {
-  border: 0;
-  padding: 2px 5px;
-}
 .results-toolbar {
   display: flex;
   justify-content: space-between;

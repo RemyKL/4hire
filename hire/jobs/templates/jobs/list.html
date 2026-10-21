@@ -3,7 +3,7 @@
 {% block title %}Find jobs | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
 {% endblock %}
 {% block content %}
     <section class="jobs-heading">
@@ -100,12 +100,12 @@
                        placeholder="Search skills"
                        autocomplete="off"
                        data-search-url="{% url 'skills.search' %}">
-                <div id="skill-results"></div>
+                <div id="skill-results" aria-live="polite"></div>
                 <div id="selected-skills">
                     {% for skill in selected_skills %}
                         <span data-skill-id="{{ skill.id }}">
                             {{ skill.name }}
-                            <button type="button" class="remove-skill">x</button>
+                            <button type="button" class="remove-skill" aria-label="Remove {{ skill.name }}">×</button>
                             <input type="hidden" name="skills" value="{{ skill.id }}">
                         </span>
                     {% endfor %}
@@ -160,7 +160,7 @@
     <p class="map-credit">
         Location data powered by <a href="https://www.geoapify.com/">Geoapify</a>.
     </p>
-    <script src="{% static 'js/skill-picker.js' %}" defer></script>
+    <script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>
     <script src="{% static 'jobs/js/job-filters.js' %}" defer></script>
     {% if use_map %}
         <script src="{% static 'jobs/js/job-distance-filter.js' %}" defer></script>
