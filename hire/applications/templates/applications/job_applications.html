@@ -2,33 +2,17 @@
 {% load static %}
 
 {% block title %}{% if use_map %}Applicant Map{% else %}Applications{% endif %} | 4Hire{% endblock %}
-{% block page_class %}jobs-page{% if not use_map %} page--narrow{% endif %}{% endblock %}
-
+{% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
-  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=applications-1">
 {% endblock %}
 
 {% block content %}
-<style>
-  dl {
-    display: grid;
-    grid-template-columns: max-content auto;
-    gap: 0.5rem 1rem;
-  }
-
-  dt {
-    font-weight: bold;
-  }
-
-  dd {
-    margin: 0;
-  }
-</style>
 <section class="jobs-heading">
   <p class="eyebrow">Your Hiring Workspace</p>
   <h1>{% if use_map %}Applicant Map{% else %}Applications{% endif %}: {{ job.title }}</h1>
-  <p class="text-muted">{{ job.company }}</p>
+  <p class="text-muted">{{ job.company }} · Review candidates and manage their next steps.</p>
   <nav class="recruiter-links" aria-label="Application Views">
     <a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Back To My Jobs</a>
     <a class="button button-raised" href="{% url 'applications.pipeline' job.id %}">View Pipeline</a>
@@ -39,91 +23,81 @@
     {% endif %}
   </nav>
 </section>
-
-  {% if use_map %}
-    {% include "applications/_city_map.html" %}
-  {% else %}
+{% if use_map %}
+  {% include "applications/_city_map.html" %}
+{% else %}
+  <div class="results-toolbar">
+    <h2 class="recruiter-section-title">Applicants</h2>
+    <p>{{ applications|length }} application{{ applications|length|pluralize }} received</p>
+  </div>
+  <div class="job-list">
   {% for app in applications %}
   {% with profile=app.applicant.jobseekerprofile %}
-  <div id="application-{{ app.id }}">
-    <h2>{{ app.applicant.username }}</h2>
-
-    <h3>Application</h3>
-    <dl>
-      <dt>Stage</dt>
-      <dd>
-        <form method="post" action="{% url 'applications.move' app.id %}">
+    <article class="job-card application-card" id="application-{{ app.id }}" aria-labelledby="applicant-{{ app.id }}">
+      <div class="application-heading">
+        <div class="job-card-heading">
+          <span class="company-initial" aria-hidden="true">{{ app.applicant.username|first|upper }}</span>
+          <div>
+            <h2 id="applicant-{{ app.id }}"><a class="candidate-name" href="{% url 'accounts.public_profile' app.applicant.pk %}">{{ app.applicant.username }}</a></h2>
+            <p class="job-company">{{ profile.headline|default:"No headline listed." }}</p>
+            <p class="application-location text-muted">{% if profile.city or profile.region or profile.country %}{{ profile.city }}{% if profile.region %}{% if profile.city %}, {% endif %}{{ profile.region }}{% endif %}{% if profile.country %}{% if profile.city or profile.region %}, {% endif %}{{ profile.country }}{% endif %}{% else %}No location listed.{% endif %}</p>
+          </div>
+        </div>
+        <span class="job-tag application-status">{{ app.get_status_display }}</span>
+      </div>
+      {% if profile %}
+      <div class="job-tags" aria-label="Candidate skills">
+        {% for skill in profile.skills.all %}<span class="job-tag job-tag--skill">{{ skill.name }}</span>{% empty %}<span class="text-muted">No skills listed.</span>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="application-overview">
+        <dl class="application-dates">
+          <div><dt>Applied</dt><dd>{{ app.applied_at|date:"M d, Y" }}</dd></div>
+          <div><dt>Last Updated</dt><dd>{{ app.updated_at|date:"M d, Y" }}</dd></div>
+        </dl>
+        <form class="application-stage" method="post" action="{% url 'applications.move' app.id %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="applications">
-          <select name="status">
-            {% for stage in stages %}
-            <option value="{{ stage }}" {% if stage == app.status %}selected{% endif %}>{{ stage }}</option>
-            {% endfor %}
-          </select>
-          <button type="submit">Update</button>
+          <label for="status-{{ app.id }}">Application Stage<span class="visually-hidden"> for {{ app.applicant.username }}</span></label>
+          <div class="application-stage-controls">
+            <select id="status-{{ app.id }}" name="status">
+              {% for stage in stages %}<option value="{{ stage }}" {% if stage == app.status %}selected{% endif %}>{{ stage }}</option>{% endfor %}
+            </select>
+            <button class="button button-raised" type="submit">Update</button>
+          </div>
         </form>
-      </dd>
-
-      <dt>Applied</dt>
-      <dd>{{ app.applied_at|date:"M d, Y" }}</dd>
-
-      <dt>Last Updated</dt>
-      <dd>{{ app.updated_at|date:"M d, Y" }}</dd>
-
-      <dt>Note</dt>
-      <dd>{{ app.note|linebreaksbr|default:"No note provided." }}</dd>
-    </dl>
-
-    <h3>Candidate Profile</h3>
-    {% if profile %}
-    <dl>
-      <dt>Headline</dt>
-      <dd>{{ profile.headline|default:"No headline listed." }}</dd>
-
-      <dt>Location</dt>
-      <dd>{{ profile.city|default:"—" }}{% if profile.region %}, {{ profile.region }}{% endif %}{% if profile.country %}, {{ profile.country }}{% endif %}</dd>
-
-      <dt>Skills</dt>
-      <dd>
-        {% for skill in profile.skills.all %}
-          {{ skill.name }}{% if not forloop.last %}, {% endif %}
-        {% empty %}
-          No skills listed.
-        {% endfor %}
-      </dd>
-
-      <dt>Education</dt>
-      <dd>{{ profile.education|linebreaksbr }}</dd>
-
-      <dt>Work Experience</dt>
-      <dd>{{ profile.work_experience|linebreaksbr }}</dd>
-
-      <dt>Links</dt>
-      <dd>{% include "accounts/_links.html" with links=profile.links %}</dd>
-
-      <dt>Projects</dt>
-      <dd>
-        {% for project in profile.projects.all %}
-          <strong>{{ project.name }}</strong><br>
-          {{ project.description }}<br>
-          {% if project.link %}
-            {% include "accounts/_links.html" with links=project.link %}<br>
-          {% endif %}
-        {% empty %}
-          No projects listed.
-        {% endfor %}
-      </dd>
-    </dl>
-    {% else %}
-    <p>This candidate has not filled out a profile yet.</p>
-    {% endif %}
-
-    <p><a href="{% url 'messaging:start' app.applicant.pk %}">Message {{ app.applicant.username }}</a>{% if app.applicant.email %} · <a href="{% url 'messaging:email' app.applicant.pk %}">Email {{ app.applicant.username }}</a>{% endif %}</p>
-    <hr>
-  </div>
+      </div>
+      <section class="application-note" aria-labelledby="note-{{ app.id }}">
+        <h3 id="note-{{ app.id }}">Application Note</h3>
+        <p>{{ app.note|default:"No note provided."|linebreaksbr }}</p>
+      </section>
+      <section class="application-profile" aria-labelledby="profile-{{ app.id }}">
+        <h3 id="profile-{{ app.id }}">Candidate Profile</h3>
+        {% if profile %}
+        <div class="application-profile-grid">
+          <div><h4>Education</h4><p>{{ profile.education|default:"No education listed."|linebreaksbr }}</p></div>
+          <div><h4>Work Experience</h4><p>{{ profile.work_experience|default:"No work experience listed."|linebreaksbr }}</p></div>
+        </div>
+        <div class="application-profile-links"><h4>Links</h4>{% include "accounts/_links.html" with links=profile.links %}</div>
+        <div class="application-projects"><h4>Projects</h4>
+          {% for project in profile.projects.all %}
+          <div class="profile-project"><h4>{{ project.name }}</h4><p>{{ project.description|linebreaksbr }}</p>{% if project.link %}{% include "accounts/_links.html" with links=project.link %}{% endif %}</div>
+          {% empty %}<p>No projects listed.</p>{% endfor %}
+        </div>
+        {% else %}<p>This candidate has not filled out a profile yet.</p>{% endif %}
+      </section>
+      <div class="job-footer candidate-footer">
+        <a class="button button-raised" href="{% url 'accounts.public_profile' app.applicant.pk %}">View Profile<span class="visually-hidden"> for {{ app.applicant.username }}</span></a>
+        <div class="recruiter-actions">
+          <a class="button button-primary" href="{% url 'messaging:start' app.applicant.pk %}">Message<span class="visually-hidden"> {{ app.applicant.username }}</span></a>
+          {% if app.applicant.email %}<a class="button button-raised" href="{% url 'messaging:email' app.applicant.pk %}">Email<span class="visually-hidden"> {{ app.applicant.username }}</span></a>{% endif %}
+        </div>
+      </div>
+    </article>
   {% endwith %}
   {% empty %}
-  <p>No applications yet.</p>
+    <div class="empty-state" role="status"><h2>No Applications Yet</h2><p class="text-muted">Candidates who apply to this job will appear here.</p><a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Back To My Jobs</a></div>
   {% endfor %}
-  {% endif %}
+  </div>
+{% endif %}
 {% endblock %}

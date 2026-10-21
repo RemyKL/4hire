@@ -274,3 +274,120 @@
   font-size: 13px;
   color: var(--color-muted);
 }
+
+/* Recruiter application review */
+.application-card {
+  scroll-margin-top: 24px;
+}
+.application-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.application-heading .job-card-heading {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.application-heading .job-card-heading > div {
+  min-width: 0;
+}
+.application-location {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.application-status {
+  margin: 0;
+  background: #edf1ff;
+  border-color: #b6c3ed;
+  color: #244395;
+}
+.application-overview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 20px 0;
+  border-top: 1px solid #d9dcd2;
+  border-bottom: 1px solid #d9dcd2;
+}
+.application-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 0;
+  font-size: 13px;
+}
+.application-dates dt,
+.application-stage label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.application-dates dd {
+  margin: 0;
+  color: var(--color-muted);
+}
+.application-stage {
+  margin: 0;
+  flex: 0 1 300px;
+  min-width: 0;
+}
+.application-stage-controls {
+  display: flex;
+  gap: 10px;
+}
+.application-stage-controls select {
+  flex: 1;
+}
+.application-note,
+.application-profile {
+  margin: 24px 0;
+}
+.application-card h3 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+.application-card h4 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.application-note p,
+.application-profile p,
+.application-profile-links {
+  font-size: 14px;
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+.application-note p,
+.application-profile p {
+  margin: 0;
+}
+.application-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.application-profile-links,
+.application-projects {
+  margin-top: 20px;
+}
+.application-projects .profile-project {
+  padding: 12px 0;
+}
+@media (max-width: 768px) {
+  .application-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .application-stage {
+    flex-basis: 100%;
+  }
+  .application-card:focus-within {
+    padding-left: 17px;
+  }
+}
