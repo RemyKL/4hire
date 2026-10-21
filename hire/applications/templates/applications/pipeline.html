@@ -1,45 +1,56 @@
 {% extends "accounts/base.html" %}
-
+{% load static %}
 {% block title %}Pipeline | 4Hire{% endblock %}
-
+{% block page_class %}jobs-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
+{% endblock %}
 {% block content %}
-<section>
-  <h1>Pipeline: {{ job.title }}</h1>
-  <a href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a> ·
-  <a href="{% url 'applications.job_applications' job.id %}">View Applications</a>
-  <hr>
-
-  <div style="display: flex; gap: 0.5rem; overflow-x: auto;">
-    {% for column in columns %}
-    <div style="flex: 1; min-width: 130px; border: 1px solid; padding: 0.5rem;">
-      <h3>{{ column.stage }} ({{ column.applications|length }})</h3>
-      {% for app in column.applications %}
-      <div style="border: 1px solid; padding: 0.5rem; margin-bottom: 0.5rem;">
-        <strong>{{ app.applicant.username }}</strong>
-        <p>Applied {{ app.applied_at|date:"M d, Y" }}</p>
-        <p><a href="{% url 'applications.job_applications' job.id %}#application-{{ app.id }}">Details</a></p>
-        <div style="display: flex; gap: 0.25rem;">
-          {% if column.prev %}
-          <form method="post" action="{% url 'applications.move' app.id %}">
-            {% csrf_token %}
-            <input type="hidden" name="status" value="{{ column.prev }}">
-            <button type="submit" title="Move to {{ column.prev }}">&larr;</button>
-          </form>
-          {% endif %}
-          {% if column.next %}
-          <form method="post" action="{% url 'applications.move' app.id %}">
-            {% csrf_token %}
-            <input type="hidden" name="status" value="{{ column.next }}">
-            <button type="submit" title="Move to {{ column.next }}">&rarr;</button>
-          </form>
-          {% endif %}
-        </div>
-      </div>
-      {% empty %}
-      <p>—</p>
-      {% endfor %}
-    </div>
-    {% endfor %}
-  </div>
+<section class="jobs-heading">
+    <p class="eyebrow">Your hiring workspace</p>
+    <h1>Pipeline: {{ job.title }}</h1>
+    <p class="text-muted">{{ job.company }}</p>
+    <nav class="recruiter-links" aria-label="Pipeline navigation">
+        <a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a>
+        <a class="button button-raised" href="{% url 'applications.job_applications' job.id %}">View Applications</a>
+    </nav>
 </section>
+<div class="pipeline-board">
+    {% for column in columns %}
+    <section class="pipeline-column" aria-labelledby="stage-{{ forloop.counter }}">
+        <div class="pipeline-column-heading">
+            <h2 id="stage-{{ forloop.counter }}">{{ column.stage }}</h2>
+            <span class="job-tag">{{ column.applications|length }}</span>
+        </div>
+        {% for app in column.applications %}
+        <article class="pipeline-card">
+            <div class="job-card-heading">
+                <span class="company-initial" aria-hidden="true">{{ app.applicant.username|first|upper }}</span>
+                <div><h3><a class="candidate-name" href="{% url 'applications.job_applications' job.id %}#application-{{ app.id }}">{{ app.applicant.username }}</a></h3>
+                    <p class="job-company">Applied {{ app.applied_at|date:"M d, Y" }}</p></div>
+            </div>
+            <div class="pipeline-actions">
+                {% if column.prev %}
+                <form method="post" action="{% url 'applications.move' app.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="{{ column.prev }}">
+                    <button type="submit" title="Move to {{ column.prev }}" aria-label="Move {{ app.applicant.username }} to {{ column.prev }}">&larr;</button>
+                </form>
+                {% endif %}
+                {% if column.next %}
+                <form method="post" action="{% url 'applications.move' app.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="{{ column.next }}">
+                    <button class="button-primary" type="submit" title="Move to {{ column.next }}" aria-label="Move {{ app.applicant.username }} to {{ column.next }}">&rarr;</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <p class="pipeline-empty">No candidates</p>
+        {% endfor %}
+    </section>
+    {% endfor %}
+</div>
 {% endblock %}

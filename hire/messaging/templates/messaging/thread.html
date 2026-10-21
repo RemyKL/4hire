@@ -1,18 +1,29 @@
 {% extends "accounts/base.html" %}
-{% block title %}Conversation with {{ other.username }}{% endblock %}
+{% load static %}
+{% block title %}Conversation with {{ other.username }} | 4Hire{% endblock %}
+{% block page_class %}jobs-page job-editor-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
+    <link rel="stylesheet" href="{% static 'messaging/css/messaging.css' %}">
+{% endblock %}
 {% block content %}
-<section>
-  <h1>Conversation with <a href="{% url 'accounts.public_profile' other.pk %}">{{ other.username }}</a></h1>
-  <ol class="message-list">
-    {% for message in thread_messages %}
-      <li class="message{% if message.sender_id == user.pk %} message-mine{% endif %}">
-        <p class="hint"><strong>{% if message.sender_id == user.pk %}You{% else %}{{ message.sender.username }}{% endif %}</strong>
-          · {{ message.created_at|date:"M j, Y, g:i a" }}</p>
-        <p>{{ message.body|linebreaksbr }}</p>
-      </li>
-    {% endfor %}
-  </ol>
-  {% include "messaging/message_form.html" %}
-  <p><a href="{% url 'messaging:inbox' %}">Back to messages</a></p>
+<section class="jobs-heading">
+    <p class="eyebrow">Conversation</p>
+    <h1>{{ other.username }}</h1>
+    <nav class="recruiter-links" aria-label="Conversation navigation">
+        <a class="button button-raised" href="{% url 'messaging:inbox' %}">Back to messages</a>
+        <a class="button button-raised" href="{% url 'accounts.public_profile' other.pk %}">View profile</a>
+    </nav>
 </section>
+<ol class="message-list">
+    {% for message in thread_messages %}
+    <li class="message{% if message.sender_id == user.pk %} message-mine{% endif %}">
+        <p class="message-meta"><strong>{% if message.sender_id == user.pk %}You{% else %}{{ message.sender.username }}{% endif %}</strong>
+            · {{ message.created_at|date:"M j, Y, g:i a" }}</p>
+        <p class="message-body">{{ message.body|linebreaksbr }}</p>
+    </li>
+    {% endfor %}
+</ol>
+{% include "messaging/message_form.html" %}
 {% endblock %}

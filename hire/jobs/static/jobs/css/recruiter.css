@@ -200,3 +200,77 @@
   font-size: 13px;
   flex: 1 1 240px;
 }
+
+/* Application pipeline board */
+.pipeline-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  align-items: start;
+}
+.pipeline-column {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 16px;
+  min-width: 0;
+}
+.pipeline-column-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d9dcd2;
+}
+.pipeline-column-heading h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.pipeline-card {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  padding: 12px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.pipeline-card:focus-within {
+  border-left: 4px solid var(--color-accent);
+  padding-left: 9px;
+}
+.pipeline-card .job-card-heading {
+  gap: 10px;
+}
+.pipeline-card .company-initial {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  background: var(--color-surface);
+}
+.pipeline-card h3 {
+  font-size: 15px;
+  margin: 0 0 2px;
+}
+.pipeline-card .job-company {
+  font-size: 12px;
+}
+.pipeline-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pipeline-actions form {
+  margin: 0;
+}
+.pipeline-actions button {
+  padding: 4px 12px;
+}
+.pipeline-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}

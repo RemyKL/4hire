@@ -1,10 +1,21 @@
 {% extends "accounts/base.html" %}
-{% block title %}Message {{ candidate.username }}{% endblock %}
+{% load static %}
+{% block title %}Message {{ candidate.username }} | 4Hire{% endblock %}
+{% block page_class %}jobs-page job-editor-page{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
+    <link rel="stylesheet" href="{% static 'messaging/css/messaging.css' %}">
+{% endblock %}
 {% block content %}
-<section>
-  <h1>Message {{ candidate.username }}</h1>
-  <p>Your message is delivered privately on 4hire. Neither of your email addresses is shared.</p>
-  {% include "messaging/message_form.html" %}
-  <p><a href="{% url 'accounts.public_profile' candidate.pk %}">Back to profile</a></p>
+<section class="jobs-heading">
+    <p class="eyebrow">New message</p>
+    <h1>Message {{ candidate.username }}</h1>
+    <p class="text-muted">Your message is delivered privately on 4hire. Neither of your email addresses is shared.</p>
+    <nav class="recruiter-links" aria-label="Message navigation">
+        <a class="button button-raised" href="{% url 'accounts.public_profile' candidate.pk %}">Back to profile</a>
+        <a class="button button-raised" href="{% url 'messaging:inbox' %}">All messages</a>
+    </nav>
 </section>
+{% include "messaging/message_form.html" %}
 {% endblock %}
