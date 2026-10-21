@@ -1,19 +1,29 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
 {% block title %}Submit Report | 4Hire{% endblock %}
+{% block page_class %}jobs-page page--narrow{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+{% endblock %}
 
 {% block content %}
-  <h1>Submit a report</h1>
-  <p>Reporting: <strong>{{ template_data.target }}</strong></p>
+<section class="jobs-heading">
+  <p class="eyebrow">Community Reports</p>
+  <h1>Submit A Report</h1>
+  <p class="text-muted profile-item-content">Reporting: <strong>{{ template_data.target }}</strong></p>
+</section>
 
+<form method="post" class="job-editor">
+  {% csrf_token %}
   {% if template_data.error %}
-    <p role="alert">{{ template_data.error }}</p>
+    <p class="notice" role="alert">{{ template_data.error }}</p>
   {% endif %}
-
-  <form method="post">
-    {% csrf_token %}
-
-    <p>
+  <fieldset class="editor-section">
+    <legend>Report Details</legend>
+    <div class="field">
       <label for="reason">Reason</label>
       <input
         type="text"
@@ -23,9 +33,9 @@
         value="{{ template_data.reason }}"
         required
       >
-    </p>
+    </div>
 
-    <p>
+    <div class="field">
       <label for="description">Description</label>
       <textarea
         id="description"
@@ -33,9 +43,12 @@
         rows="5"
         required
       >{{ template_data.description }}</textarea>
-    </p>
+    </div>
+  </fieldset>
 
-    <button type="submit">Submit Report</button>
-    <a href="{% url 'home.index' %}">Cancel</a>
-  </form>
+  <div class="editor-actions">
+    <a class="button button-raised" href="{% url 'home.index' %}">Cancel</a>
+    <button class="button-primary" type="submit">Submit Report</button>
+  </div>
+</form>
 {% endblock %}

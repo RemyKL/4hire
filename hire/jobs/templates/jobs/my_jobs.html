@@ -3,14 +3,14 @@
 {% block title %}My Jobs | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
 {% endblock %}
 {% block content %}
 <section class="jobs-heading recruiter-heading">
     <div><p class="eyebrow">Your Hiring Workspace</p><h1>My Jobs</h1>
     <p class="text-muted">Manage your listings and find your next great hire.</p></div>
-    <a class="button button-primary" href="{% url 'jobs.post_job' %}">+ Post a job</a>
+    <a class="button button-primary" href="{% url 'jobs.post_job' %}">+ Post A Job</a>
 </section>
 <div class="results-toolbar"><h2 class="recruiter-section-title">Job Listings</h2><p>{{ jobs|length }} job{{ jobs|length|pluralize }} posted</p></div>
 <div class="job-list">
@@ -31,7 +31,7 @@
         <div class="job-footer">
             <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
             <div class="recruiter-actions">
-                <a class="button button-raised" href="{% url 'jobs.edit_job' job.id %}">Edit job</a>
+                <a class="button button-raised" href="{% url 'jobs.edit_job' job.id %}">Edit Job</a>
                 <a class="button button-primary" href="{% url 'applications.job_applications' job.id %}">Applications ({{ job.applications.count }})</a>
             </div>
         </div>
@@ -39,12 +39,12 @@
             <a class="button button-raised" href="{% url 'applications.job_applications' job.id %}?view=map">Applicant Map</a>
             <a class="button button-raised" href="{% url 'applications.pipeline' job.id %}">Pipeline</a>
         </div>
-        <details class="job-details"><summary>View job details</summary><p>{{ job.description }}</p>
+        <details class="job-details"><summary>View Job Details</summary><p>{{ job.description }}</p>
             {% if not job.remote %}<p>Office: {% if job.address %}{{ job.address }},{% endif %} {{ job.city }}, {{ job.region }} {{ job.zip_code }}, {{ job.country }}</p>{% endif %}
         </details>
     </article>
 {% empty %}
-    <div class="empty-state" role="status"><h2>Your Next Hire Starts Here</h2><p class="text-muted">You haven’t posted any jobs yet.</p><a class="button button-primary" href="{% url 'jobs.post_job' %}">Post your first job</a></div>
+    <div class="empty-state" role="status"><h2>Your Next Hire Starts Here</h2><p class="text-muted">You haven’t posted any jobs yet.</p><a class="button button-primary" href="{% url 'jobs.post_job' %}">Post Your First Job</a></div>
 {% endfor %}
 </div>
 {% endblock %}

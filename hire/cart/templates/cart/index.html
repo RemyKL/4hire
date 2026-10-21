@@ -3,11 +3,12 @@
 
 {% block title %}Opportunity Cart | 4Hire{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <style>
 
     .cart-job-heading { padding-bottom: 15px; }
     .cart-job-heading .job-salary { margin-left: auto; white-space: nowrap; }
+    .empty-state .button { display: inline-block; text-decoration: none; }
 
     .job-footer { align-items: flex-start; }
     .job-footer .job-details { flex: 1; min-width: 0; margin-top: 0; }
@@ -82,7 +83,7 @@
 
 {% block content %}
 <section class="jobs-heading">
-  <p class="eyebrow">Your shortlist</p>
+  <p class="eyebrow">Your Shortlist</p>
   <h1>Opportunity Cart</h1>
   <p class="text-muted">Review the jobs you've collected, add an optional note, and apply.</p>
 </section>
@@ -104,7 +105,7 @@
 
     <div class="job-footer">
       <details class="job-details">
-        <summary>View job details</summary>
+        <summary>View Job Details</summary>
         <p>{{ job.description }}</p>
       </details>
       <div class="cart-actions">
@@ -130,9 +131,9 @@
   </article>
   {% empty %}
   <div class="empty-state" role="status">
-    <h2>Your cart is empty.</h2>
+    <h2>Your Cart Is Empty</h2>
     <p>Collect jobs from the job list or your recommendations and they'll show up here.</p>
-    <a href="{% url 'jobs.list' %}">Browse jobs</a>
+    <a class="button button-primary" href="{% url 'jobs.list' %}">Browse Jobs</a>
   </div>
   {% endfor %}
 </div>

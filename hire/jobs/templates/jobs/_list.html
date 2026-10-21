@@ -29,11 +29,11 @@
                         <button class="button-primary" type="submit">+ Cart</button>
                     </form>
                 {% elif not user.is_authenticated %}
-                    <a href="{% url 'accounts.login' %}">Log in to collect and apply</a>
+                    <a class="button button-primary" href="{% url 'accounts.login' %}">Log In To Collect And Apply</a>
                 {% endif %}
             </div>
             <details class="job-details">
-                <summary>View job details</summary>
+                <summary>View Job Details</summary>
                 <p>{{ job.description }}</p>
                 {% if not job.remote %}
                     <p>
@@ -44,16 +44,16 @@
                 {% endif %}
             </details>
             {% if user.is_authenticated %}
-                <a class="job-report" href="{% url 'reports.report_job' job.id %}">Report this job</a>
+                <a class="job-report" href="{% url 'reports.report_job' job.id %}">Report This Job</a>
             {% else %}
-                <a class="job-report" href="{% url 'accounts.login' %}">Log in to report this job</a>
+                <a class="job-report" href="{% url 'accounts.login' %}">Log In To Report This Job</a>
             {% endif %}
         </article>
     {% empty %}
         <div class="empty-state" role="status">
-            <h2>No matching jobs yet.</h2>
+            <h2>No Matching Jobs Yet.</h2>
             <p>Try fewer filters, another location, or a wider salary range.</p>
-            <a href="{% url 'jobs.list' %}">Clear filters</a>
+            <a href="{% url 'jobs.list' %}">Clear Filters</a>
         </div>
     {% endfor %}
 </div>

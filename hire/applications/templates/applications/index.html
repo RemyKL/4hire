@@ -3,7 +3,7 @@
 
 {% block title %}My Applications | 4Hire{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <style>
       .apps-table-wrap {
         background: var(--color-surface);
@@ -14,7 +14,6 @@
       .apps-table th {
         text-align: left;
         font-size: 11px;
-        text-transform: uppercase;
         letter-spacing: 1px;
         font-weight: 400;
         color: var(--color-muted);
@@ -59,7 +58,6 @@
           content: attr(data-label);
           display: block;
           font-size: 11px;
-          text-transform: uppercase;
           letter-spacing: 1px;
           color: var(--color-muted);
           margin-top: 8px;
@@ -71,7 +69,7 @@
 
 {% block content %}
 <section class="jobs-heading">
-  <p class="eyebrow">Your progress</p>
+  <p class="eyebrow">Your Progress</p>
   <h1>My Applications</h1>
   <p class="text-muted">Track every job you've applied to and see where each one stands.</p>
 </section>
@@ -101,9 +99,9 @@
 </div>
 {% else %}
 <div class="empty-state" role="status">
-  <h2>No applications yet.</h2>
+  <h2>No Applications Yet.</h2>
   <p>Jobs you apply to will show up here with their status.</p>
-  <a href="{% url 'jobs.list' %}">Browse jobs</a>
+  <a href="{% url 'jobs.list' %}">Browse Jobs</a>
 </div>
 {% endif %}
 {% endblock %}

@@ -3,20 +3,20 @@
 {% block title %}Candidates | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
 {% endblock %}
 {% block content %}
-<section class="jobs-heading"><p class="eyebrow">Meet your next hire</p><h1>Candidates</h1><p class="text-muted">Discover people with the skills your team needs.</p></section>
+<section class="jobs-heading"><p class="eyebrow">Meet Your Next Hire</p><h1>Candidates</h1><p class="text-muted">Discover people with the skills your team needs.</p></section>
 <div class="jobs-layout">
     <aside class="job-filters" aria-labelledby="candidate-filters-heading">
-        <div class="filter-heading"><h2 id="candidate-filters-heading">Search filters</h2><a href="{% url 'accounts.candidates' %}">Reset all</a></div>
+        <div class="filter-heading"><h2 id="candidate-filters-heading">Search Filters</h2><a href="{% url 'accounts.candidates' %}">Reset All</a></div>
         <form method="get">
             {{ form.non_field_errors }}
             {% include "jobs/_form_field.html" with field=form.city %}
             {% include "jobs/_form_field.html" with field=form.region %}
             {% include "jobs/_form_field.html" with field=form.country %}
-            <h3 class="filter-section-title">Experience & skills</h3>
+            <h3 class="filter-section-title">Experience & Skills</h3>
             {% include "jobs/_form_field.html" with field=form.projects %}
             <label for="skill-search">Skills</label>
             {{ form.skills.errors }}
@@ -25,9 +25,9 @@
             <div id="selected-skills">{% for skill in selected_skills %}
                 <span data-skill-id="{{ skill.id }}">{{ skill.name }}<button type="button" class="remove-skill" aria-label="Remove {{ skill.name }}">×</button><input type="hidden" name="skills" value="{{ skill.id }}"></span>
             {% endfor %}</div>
-            <button class="button-primary filter-submit" type="submit">Apply filters</button>
+            <button class="button-primary filter-submit" type="submit">Apply Filters</button>
         </form>
-        <h3 class="filter-section-title">Save this search</h3>
+        <h3 class="filter-section-title">Save This Search</h3>
         <form class="save-search-form" method="post" action="{% url 'accounts.save_search' %}">
             {% csrf_token %}
             <input type="hidden" name="city" value="{{ form.city.value|default:'' }}">
@@ -36,13 +36,13 @@
             <input type="hidden" name="projects" value="{{ form.projects.value|default:'' }}">
             {% for skill in selected_skills %}<input type="hidden" name="skills" value="{{ skill.id }}">{% endfor %}
             <div class="field">
-                <label class="visually-hidden" for="search-name">Search name</label>
+                <label class="visually-hidden" for="search-name">Search Name</label>
                 <input id="search-name" type="text" name="name" maxlength="100" placeholder="Name this search…" aria-describedby="save-search-hint" required>
                 <span id="save-search-hint" class="text-muted editor-hint">Save your applied filters to use them again.</span>
             </div>
-            <button class="button button-raised filter-submit" type="submit">Save search</button>
+            <button class="button button-raised filter-submit" type="submit">Save Search</button>
         </form>
-        <a class="saved-search-link" href="{% url 'accounts.saved_searches' %}">View saved searches</a>
+        <a class="button button-raised filter-submit saved-search-link" href="{% url 'accounts.saved_searches' %}">View Saved Searches</a>
     </aside>
     <section aria-label="Candidate results">
         <div class="results-toolbar"><h2 class="recruiter-section-title">Candidates</h2><p>{{ candidates|length }} candidate{{ candidates|length|pluralize }}</p></div>
@@ -52,7 +52,7 @@
                 <p class="job-description">{% if candidate.jobseekerprofile.headline %}{{ candidate.jobseekerprofile.headline }}{% elif candidate.jobseekerprofile %}No headline listed.{% else %}No profile listed.{% endif %}</p>
                 <div class="job-footer candidate-footer"><a class="button button-raised" href="{% url 'accounts.public_profile' candidate.id %}">View Profile</a><div class="recruiter-actions"><a class="button button-primary" href="{% url 'messaging:start' candidate.id %}">Message<span class="visually-hidden"> {{ candidate.username }}</span></a>{% if candidate.email %}<a class="button button-raised" href="{% url 'messaging:email' candidate.id %}">Email<span class="visually-hidden"> {{ candidate.username }}</span></a>{% endif %}</div></div>
             </article>
-        {% empty %}<div class="empty-state" role="status"><h2>No candidates found.</h2><p class="text-muted">Try fewer filters or check back as more people join.</p><a href="{% url 'accounts.candidates' %}">Clear filters</a></div>{% endfor %}</div>
+        {% empty %}<div class="empty-state" role="status"><h2>No Candidates Found.</h2><p class="text-muted">Try fewer filters or check back as more people join.</p><a href="{% url 'accounts.candidates' %}">Clear Filters</a></div>{% endfor %}</div>
     </section>
 </div>
 <script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>

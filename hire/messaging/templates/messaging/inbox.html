@@ -3,15 +3,15 @@
 {% block title %}Messages | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
     <link rel="stylesheet" href="{% static 'messaging/css/messaging.css' %}">
 {% endblock %}
 {% block content %}
 <section class="jobs-heading recruiter-heading">
-    <div><p class="eyebrow">Your inbox</p><h1>Messages</h1>
+    <div><p class="eyebrow">Your Inbox</p><h1>Messages</h1>
     <p class="text-muted">Private conversations between recruiters and candidates. Email addresses are never shared.</p></div>
-    {% if user.account_role.role == 'recruiter' %}<a class="button button-raised" href="{% url 'accounts.candidates' %}">Find candidates</a>{% endif %}
+    {% if user.account_role.role == 'recruiter' %}<a class="button button-raised" href="{% url 'accounts.candidates' %}">Find Candidates</a>{% endif %}
 </section>
 <div class="results-toolbar"><h2 class="recruiter-section-title">Conversations</h2><p>{{ conversations|length }} conversation{{ conversations|length|pluralize }}</p></div>
 <div class="job-list">
@@ -26,16 +26,16 @@
         </div>
         <p class="job-description">{{ item.last_message.body|truncatechars:140 }}</p>
         <div class="job-footer">
-            <a href="{% url 'accounts.public_profile' item.other.pk %}">View profile</a>
-            <a class="button button-primary" href="{% url 'messaging:thread' item.conversation.id %}">Open conversation<span class="visually-hidden"> with {{ item.other.username }}</span></a>
+            <a href="{% url 'accounts.public_profile' item.other.pk %}">View Profile</a>
+            <a class="button button-primary" href="{% url 'messaging:thread' item.conversation.id %}">Open Conversation<span class="visually-hidden"> With {{ item.other.username }}</span></a>
         </div>
     </article>
     {% empty %}
     <div class="empty-state" role="status">
         {% if user.account_role.role == 'recruiter' %}
-        <h2>No conversations yet.</h2><p class="text-muted">Find candidates to send your first message.</p><a class="button button-primary" href="{% url 'accounts.candidates' %}">Find candidates</a>
+        <h2>No Conversations Yet.</h2><p class="text-muted">Find candidates to send your first message.</p><a class="button button-primary" href="{% url 'accounts.candidates' %}">Find Candidates</a>
         {% else %}
-        <h2>No messages yet.</h2><p class="text-muted">Recruiters who find your profile can contact you here.</p>
+        <h2>No Messages Yet.</h2><p class="text-muted">Recruiters who find your profile can contact you here.</p>
         {% endif %}
     </div>
     {% endfor %}

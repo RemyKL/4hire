@@ -1,9 +1,9 @@
 {% extends "accounts/base.html" %}
 {% load static %}
-{% block title %}Conversation with {{ other.username }} | 4Hire{% endblock %}
+{% block title %}Conversation With {{ other.username }} | 4Hire{% endblock %}
 {% block page_class %}jobs-page job-editor-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
     <link rel="stylesheet" href="{% static 'messaging/css/messaging.css' %}">
 {% endblock %}
@@ -12,8 +12,8 @@
     <p class="eyebrow">Conversation</p>
     <h1>{{ other.username }}</h1>
     <nav class="recruiter-links" aria-label="Conversation navigation">
-        <a class="button button-raised" href="{% url 'messaging:inbox' %}">Back to messages</a>
-        <a class="button button-raised" href="{% url 'accounts.public_profile' other.pk %}">View profile</a>
+        <a class="button button-raised" href="{% url 'messaging:inbox' %}">Back To Messages</a>
+        <a class="button button-raised" href="{% url 'accounts.public_profile' other.pk %}">View Profile</a>
     </nav>
 </section>
 <ol class="message-list">

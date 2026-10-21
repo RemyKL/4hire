@@ -6,7 +6,7 @@
 {% block title %}Recommended Jobs | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
 {% endblock %}
 
 {% block content %}
@@ -19,6 +19,7 @@
   .deck-actions { display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; }
   .deck-counter { text-align: center; margin-bottom: 0.5rem; }
   .deck-done { display: none; text-align: center; }
+  .deck-done .button { display: inline-block; text-decoration: none; }
   .deck .job-card { touch-action: pan-y; user-select: none; cursor: grab; }
   .deck .job-card.dragging { transition: none; cursor: grabbing; }
   .deck .job-card.hint-right { box-shadow: 0 0 0 3px #28a745; }
@@ -26,7 +27,7 @@
 </style>
 
 <section class="deck">
-  <h1>Recommended for you</h1>
+  <h1>Recommended For You</h1>
   {% csrf_token %}
 
   {% if recs %}
@@ -59,7 +60,7 @@
         <p>You match on: {{ rec.matched|join:", " }}</p>
         <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
         <details class="job-details">
-          <summary>View job details</summary>
+          <summary>View Job Details</summary>
           <p>{{ job.description }}</p>
           {% if not job.remote %}
             <p>Office: {% if job.address %}{{ job.address }},{% endif %}
@@ -78,9 +79,9 @@
   {% endif %}
 
   <div class="deck-done" id="deck-done" {% if not recs %}style="display:block"{% endif %}>
-    <h2>You're all caught up</h2>
+    <h2>You're All Caught Up</h2>
     <p>No more recommendations right now. Try adding more skills to your profile.</p>
-    <a href="{% url 'cart.index' %}">Go to your cart</a>
+    <a class="button button-primary" href="{% url 'cart.index' %}">Go To Your Cart</a>
   </div>
 </section>
 

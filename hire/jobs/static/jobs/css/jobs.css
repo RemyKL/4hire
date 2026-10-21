@@ -4,7 +4,6 @@
 .eyebrow {
   font: 11px/1.5 monospace;
   letter-spacing: 1.5px;
-  text-transform: uppercase;
 }
 .jobs-heading h1 {
   font-size: clamp(30px, 4vw, 42px);
@@ -31,7 +30,6 @@
 }
 .jobs-search label {
   font-size: 11px;
-  text-transform: uppercase;
   letter-spacing: 1px;
 }
 .jobs-layout {
@@ -152,6 +150,10 @@
 }
 .job-footer form {
   margin: 0;
+}
+.job-footer a.button {
+  text-align: center;
+  text-decoration: none;
 }
 .job-details {
   margin-top: 16px;

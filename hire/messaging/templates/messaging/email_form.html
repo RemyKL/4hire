@@ -3,22 +3,22 @@
 {% block title %}Email {{ candidate.username }} | 4Hire{% endblock %}
 {% block page_class %}jobs-page job-editor-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
     <link rel="stylesheet" href="{% static 'messaging/css/messaging.css' %}">
 {% endblock %}
 {% block content %}
 <section class="jobs-heading">
-    <p class="eyebrow">Email outreach</p>
+    <p class="eyebrow">Email Outreach</p>
     <h1>Email {{ candidate.username }}</h1>
     <nav class="recruiter-links" aria-label="Email navigation">
-        <a class="button button-raised" href="{% url 'accounts.public_profile' candidate.id %}">Back to profile</a>
+        <a class="button button-raised" href="{% url 'accounts.public_profile' candidate.id %}">Back To Profile</a>
     </nav>
 </section>
 {% if not candidate.email %}
-<div class="empty-state" role="status"><h2>No contact email</h2><p class="text-muted">{{ candidate.username }} has not added a contact email.</p><a class="button button-primary" href="{% url 'messaging:start' candidate.id %}">Send a 4hire message instead</a></div>
+<div class="empty-state" role="status"><h2>No Contact Email</h2><p class="text-muted">{{ candidate.username }} has not added a contact email.</p><a class="button button-primary" href="{% url 'messaging:start' candidate.id %}">Send A 4Hire Message Instead</a></div>
 {% elif not user.email %}
-<div class="empty-state" role="status"><h2>Add your contact email</h2><p class="text-muted">{{ candidate.username }} needs an address to reply to.</p><a class="button button-primary" href="{% url 'accounts.contact_email' %}">Add contact email</a></div>
+<div class="empty-state" role="status"><h2>Add Your Contact Email</h2><p class="text-muted">{{ candidate.username }} needs an address to reply to.</p><a class="button button-primary" href="{% url 'accounts.contact_email' %}">Add Contact Email</a></div>
 {% else %}
 <form method="post" class="editor-section message-form">
     {% csrf_token %}
@@ -33,7 +33,7 @@
         {{ form.body }}
         {{ form.body.errors }}
     </div>
-    <div class="editor-actions"><button class="button-primary" type="submit">Send email</button></div>
+    <div class="editor-actions"><button class="button-primary" type="submit">Send Email</button></div>
 </form>
 {% endif %}
 {% endblock %}

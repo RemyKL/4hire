@@ -5,7 +5,7 @@
 {% block page_class %}jobs-page page--narrow{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
   <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
 {% endblock %}
 
@@ -51,7 +51,7 @@
       </p>
       {% if person.account_role.role == "recruiter" and person.recruiter_profile or person.account_role.role != "recruiter" and person.jobseekerprofile %}
         <div class="job-footer">
-          <a class="button button-raised" href="{% url 'accounts.public_profile' person.id %}">View Profile<span class="visually-hidden"> for {{ person.username }}</span></a>
+          <a class="button button-raised" href="{% url 'accounts.public_profile' person.id %}">View Profile<span class="visually-hidden"> For {{ person.username }}</span></a>
         </div>
       {% endif %}
     </article>
