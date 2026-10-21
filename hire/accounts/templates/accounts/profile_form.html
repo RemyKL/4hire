@@ -5,8 +5,8 @@
 {% block page_class %}jobs-page page--narrow{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
-  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-3">
 {% endblock %}
 
 {% block content %}
@@ -130,6 +130,6 @@
     {% csrf_token %}
   </form>
 {% endfor %}
-<script src="{% static 'js/skill-picker.js' %}" defer></script>
+<script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>
 {% include "accounts/_location_autocomplete.html" %}
 {% endblock %}

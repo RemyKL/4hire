@@ -19,7 +19,9 @@ function addSkill(skill) {
 
     const removeButton = document.createElement("button");
     removeButton.type = "button";
-    removeButton.textContent = "x";
+    removeButton.className = "remove-skill";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", "Remove " + skill.name);
     removeButton.addEventListener("click", () => {
         selectedSkill.remove();
     });

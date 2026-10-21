@@ -3,7 +3,7 @@
 {% block title %}Edit job | 4Hire{% endblock %}
 {% block page_class %}jobs-page job-editor-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=skill-tags-2">
     <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}">
 {% endblock %}
 {% block content %}
@@ -19,7 +19,7 @@
         {% csrf_token %}<button class="button-danger button-raised" type="submit">Delete job</button>
     </form>
 </section>
-<script src="{% static 'js/skill-picker.js' %}" defer></script>
+<script src="{% static 'js/skill-picker.js' %}?v=skill-tags-2" defer></script>
 <script src="{% static 'jobs/js/job-location.js' %}" defer></script>
 {% include "accounts/_location_autocomplete.html" %}
 {% endblock %}

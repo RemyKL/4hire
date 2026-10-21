@@ -144,17 +144,11 @@
   margin: 0;
 }
 .button-danger {
-  color: #9b2020;
-  border-color: #9b2020;
-}
-.job-delete .button-danger,
-.saved-search-footer .button-danger {
   background: #9b2020;
   color: white;
   border-color: var(--color-border);
 }
-.job-delete .button-danger:hover,
-.saved-search-footer .button-danger:hover {
+.button-danger:hover {
   background: #7d1919;
 }
 .candidate-name {

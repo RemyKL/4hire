@@ -177,6 +177,64 @@ form p {
   box-shadow: var(--shadow-action);
   font-weight: 600;
 }
+
+/* Shared by profile/job editors and job/candidate search filters. */
+#skill-results,
+#selected-skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+#skill-results:empty,
+#selected-skills:empty {
+  display: none;
+}
+#skill-results button,
+#selected-skills > span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 7px;
+  border: 1px solid #b6c3ed;
+  border-radius: 0;
+  background: #edf1ff;
+  color: #244395;
+  font: 12px/1.5 monospace;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+#skill-results button:hover {
+  background: #dce4ff;
+  border-color: var(--color-accent);
+}
+#selected-skills > span {
+  gap: 7px;
+}
+#selected-skills .remove-skill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: 16px/1 monospace;
+  box-shadow: none;
+}
+#selected-skills .remove-skill:hover {
+  background: #dce4ff;
+  color: var(--color-text);
+}
+#selected-skills .remove-skill:focus-visible {
+  outline-offset: 1px;
+}
 .button-raised:not(:disabled):active,
 button.button-primary:not(:disabled):active,
 a.button-primary:active,
