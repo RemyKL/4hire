@@ -3,7 +3,7 @@
 {% block title %}Find Jobs | 4Hire{% endblock %}
 {% block page_class %}jobs-page{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=title-case-1">
+    <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}?v=job-actions-2">
 {% endblock %}
 {% block content %}
     <section class="jobs-heading">
@@ -51,7 +51,7 @@
                data-has-errors="{% if form.errors or distance_filter_error %}true{% else %}false{% endif %}">
             <div class="filter-heading">
                 <h2 id="filters-heading">Your Filters</h2>
-                <a href="{% url 'jobs.list' %}?view={{ use_map|yesno:'map,list' }}">Reset All</a>
+                <a class="button button-raised" href="{% url 'jobs.list' %}?view={{ use_map|yesno:'map,list' }}">Reset All</a>
             </div>
             <form method="get" id="job-search">
                 <input type="hidden"
@@ -122,7 +122,7 @@
                        placeholder="Enter distance in miles"
                        value="{{ distance_filter_value }}">
                 {% if distance_filter_error %}<p role="alert">{{ distance_filter_error }}</p>{% endif %}
-                <button id="apply-distance-filter">Apply Distance Filter</button>
+                <button class="button-primary filter-submit" id="apply-distance-filter">Apply Distance Filter</button>
                 <p id="location-error" role="alert"></p>
             {% endif %}
         </aside>
