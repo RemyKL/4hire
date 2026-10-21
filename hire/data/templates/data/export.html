@@ -1,21 +1,29 @@
 {% extends "accounts/base.html" %}
 
+{% block title %}Export Data | 4Hire{% endblock %}
+
 {% block content %}
-<div class="export-container">
+<section>
     <h1>Export Data</h1>
-    <p>Select a dataset to download as a CSV file.</p>
+    <p class="text-muted">
+        Select a dataset to download as a CSV file.
+    </p>
 
     <form method="get" action="{% url 'data:download' %}">
-        <label for="dataset">Dataset</label>
+        <div class="field">
+            <label for="dataset">Dataset</label>
 
-        <select id="dataset" name="dataset" required>
-            <option value="jobs">Jobs</option>
-            <option value="applications">Applications</option>
-            <option value="users">Users</option>
-            <option value="reports">Reports</option>
-        </select>
+            <select id="dataset" name="dataset" required>
+                <option value="jobs">Jobs</option>
+                <option value="applications">Applications</option>
+                <option value="users">Users</option>
+                <option value="reports">Reports</option>
+            </select>
+        </div>
 
-        <button type="submit">Download CSV</button>
+        <button class="button button-primary" type="submit">
+            Download CSV
+        </button>
     </form>
-</div>
+</section>
 {% endblock %}
