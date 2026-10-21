@@ -46,6 +46,16 @@
     }
     .button-secondary:hover { background: #edeee8; }
 
+    .button-danger:hover {
+      background-color: #7d1919;
+    }
+
+    .button-danger {
+      background: #9b2020;
+      color: white;
+      border-color: var(--color-border);
+    }
+
     .button-secondary,
     .applied-badge { min-width: 140px; }
     .applied-badge {
@@ -89,7 +99,7 @@
           {% if job.remote %}Remote{% else %}{{ job.city }}, {{ job.country }}{% endif %}
         </p>
       </div>
-      <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}–${{ job.salary_maximum|floatformat:"0g" }}</p>
+      <p class="job-salary">${{ job.salary_minimum|floatformat:"0g" }}-${{ job.salary_maximum|floatformat:"0g" }}</p>
     </div>
 
     <div class="job-footer">
@@ -100,7 +110,7 @@
       <div class="cart-actions">
         <form method="post" action="{% url 'cart.remove' id=job.id %}">
           {% csrf_token %}
-          <button class="button-secondary" type="submit">Remove</button>
+          <button class="button-secondary button-raised button-danger" type="submit">Remove</button>
         </form>
 
         {% if job.id in applied_jobs %}

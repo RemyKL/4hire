@@ -37,8 +37,8 @@
             <button class="button-raised" type="submit">Log Out</button>
           </form>
         {% else %}
-          <a href="{% url 'accounts.signup' %}">Sign Up</a>
-          <a href="{% url 'accounts.login' %}">Log In</a>
+          <a class="button button-raised" href="{% url 'accounts.signup' %}">Sign Up</a>
+          <a class="button button-raised" href="{% url 'accounts.login' %}">Log In</a>
         {% endif %}
       </div>
     </nav>

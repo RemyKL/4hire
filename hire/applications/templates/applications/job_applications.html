@@ -1,6 +1,13 @@
 {% extends "accounts/base.html" %}
+{% load static %}
 
-{% block title %}Applications | 4Hire{% endblock %}
+{% block title %}{% if use_map %}Applicant Map{% else %}Applications{% endif %} | 4Hire{% endblock %}
+{% block page_class %}jobs-page{% if not use_map %} page--narrow{% endif %}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'jobs/css/jobs.css' %}">
+  <link rel="stylesheet" href="{% static 'jobs/css/recruiter.css' %}?v=profile-layout-2">
+{% endblock %}
 
 {% block content %}
 <style>
@@ -18,16 +25,20 @@
     margin: 0;
   }
 </style>
-<section>
-  <h1>Applications: {{ job.title }}</h1>
-  <a href="{% url 'jobs.my_jobs' %}">Back to My Jobs</a> ·
-  <a href="{% url 'applications.pipeline' job.id %}">View Pipeline</a> ·
-  {% if use_map %}
-  <a href="{% url 'applications.job_applications' job.id %}">View applications</a>
-  {% else %}
-  <a href="{% url 'applications.job_applications' job.id %}?view=map">View applicant map</a>
-  {% endif %}
-  <hr>
+<section class="jobs-heading">
+  <p class="eyebrow">Your Hiring Workspace</p>
+  <h1>{% if use_map %}Applicant Map{% else %}Applications{% endif %}: {{ job.title }}</h1>
+  <p class="text-muted">{{ job.company }}</p>
+  <nav class="recruiter-links" aria-label="Application Views">
+    <a class="button button-raised" href="{% url 'jobs.my_jobs' %}">Back To My Jobs</a>
+    <a class="button button-raised" href="{% url 'applications.pipeline' job.id %}">View Pipeline</a>
+    {% if use_map %}
+      <a class="button button-raised" href="{% url 'applications.job_applications' job.id %}">View Applications</a>
+    {% else %}
+      <a class="button button-raised" href="{% url 'applications.job_applications' job.id %}?view=map">View Applicant Map</a>
+    {% endif %}
+  </nav>
+</section>
 
   {% if use_map %}
     {% include "applications/_city_map.html" %}
@@ -56,7 +67,7 @@
       <dt>Applied</dt>
       <dd>{{ app.applied_at|date:"M d, Y" }}</dd>
 
-      <dt>Last updated</dt>
+      <dt>Last Updated</dt>
       <dd>{{ app.updated_at|date:"M d, Y" }}</dd>
 
       <dt>Note</dt>
@@ -84,7 +95,7 @@
       <dt>Education</dt>
       <dd>{{ profile.education|linebreaksbr }}</dd>
 
-      <dt>Work experience</dt>
+      <dt>Work Experience</dt>
       <dd>{{ profile.work_experience|linebreaksbr }}</dd>
 
       <dt>Links</dt>
@@ -115,5 +126,4 @@
   <p>No applications yet.</p>
   {% endfor %}
   {% endif %}
-</section>
 {% endblock %}
